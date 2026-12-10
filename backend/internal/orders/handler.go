@@ -6,9 +6,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/your-username/merchant-order-system/internal/auth"
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
-	"github.com/your-username/merchant-order-system/internal/platform/httpx"
+	"github.com/annop07/merchant-order-system/internal/auth"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/platform/httpx"
 )
 
 // Handler exposes order endpoints.

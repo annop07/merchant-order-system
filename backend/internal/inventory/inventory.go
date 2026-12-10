@@ -29,8 +29,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
-	"github.com/your-username/merchant-order-system/internal/platform/database"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/platform/database"
 )
 
 // Line is a quantity of one product.

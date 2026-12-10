@@ -11,11 +11,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/your-username/merchant-order-system/internal/auth"
-	"github.com/your-username/merchant-order-system/internal/platform/config"
-	"github.com/your-username/merchant-order-system/internal/platform/database"
-	"github.com/your-username/merchant-order-system/internal/server"
-	"github.com/your-username/merchant-order-system/migrations"
+	"github.com/annop07/merchant-order-system/internal/auth"
+	"github.com/annop07/merchant-order-system/internal/platform/config"
+	"github.com/annop07/merchant-order-system/internal/platform/database"
+	"github.com/annop07/merchant-order-system/internal/server"
+	"github.com/annop07/merchant-order-system/migrations"
 )
 
 func main() {

@@ -12,10 +12,10 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/your-username/merchant-order-system/internal/auth"
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
-	"github.com/your-username/merchant-order-system/internal/platform/httpx"
-	"github.com/your-username/merchant-order-system/internal/platform/validate"
+	"github.com/annop07/merchant-order-system/internal/auth"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/platform/httpx"
+	"github.com/annop07/merchant-order-system/internal/platform/validate"
 )
 
 // Every outbox event so far belongs to an order, so merchant scoping is a join

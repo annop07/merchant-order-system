@@ -27,7 +27,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/your-username/merchant-order-system/internal/platform/database"
+	"github.com/annop07/merchant-order-system/internal/platform/database"
 )
 
 // Event is an outbox row as seen by a publisher.

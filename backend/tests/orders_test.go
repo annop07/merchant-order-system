@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/your-username/merchant-order-system/internal/inventory"
-	"github.com/your-username/merchant-order-system/internal/orders"
-	"github.com/your-username/merchant-order-system/internal/products"
+	"github.com/annop07/merchant-order-system/internal/inventory"
+	"github.com/annop07/merchant-order-system/internal/orders"
+	"github.com/annop07/merchant-order-system/internal/products"
 )
 
 func productsAdjustment(delta int) products.StockAdjustmentInput {

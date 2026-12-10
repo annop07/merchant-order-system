@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/your-username/merchant-order-system/internal/server"
+	"github.com/annop07/merchant-order-system/internal/server"
 )
 
 // apiClient is a tiny helper for calling the real router over HTTP.

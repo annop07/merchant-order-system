@@ -17,12 +17,12 @@ import (
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/postgres"
 
-	"github.com/your-username/merchant-order-system/internal/auth"
-	"github.com/your-username/merchant-order-system/internal/inventory"
-	"github.com/your-username/merchant-order-system/internal/orders"
-	"github.com/your-username/merchant-order-system/internal/platform/database"
-	"github.com/your-username/merchant-order-system/internal/products"
-	"github.com/your-username/merchant-order-system/migrations"
+	"github.com/annop07/merchant-order-system/internal/auth"
+	"github.com/annop07/merchant-order-system/internal/inventory"
+	"github.com/annop07/merchant-order-system/internal/orders"
+	"github.com/annop07/merchant-order-system/internal/platform/database"
+	"github.com/annop07/merchant-order-system/internal/products"
+	"github.com/annop07/merchant-order-system/migrations"
 )
 
 const (

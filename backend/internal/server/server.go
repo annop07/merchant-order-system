@@ -14,12 +14,12 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/your-username/merchant-order-system/internal/auth"
-	"github.com/your-username/merchant-order-system/internal/orders"
-	"github.com/your-username/merchant-order-system/internal/outbox"
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
-	"github.com/your-username/merchant-order-system/internal/platform/httpx"
-	"github.com/your-username/merchant-order-system/internal/products"
+	"github.com/annop07/merchant-order-system/internal/auth"
+	"github.com/annop07/merchant-order-system/internal/orders"
+	"github.com/annop07/merchant-order-system/internal/outbox"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/platform/httpx"
+	"github.com/annop07/merchant-order-system/internal/products"
 )
 
 // New builds the application router.

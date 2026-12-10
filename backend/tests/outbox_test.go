@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/your-username/merchant-order-system/internal/inventory"
-	"github.com/your-username/merchant-order-system/internal/notify"
-	"github.com/your-username/merchant-order-system/internal/orders"
-	"github.com/your-username/merchant-order-system/internal/outbox"
+	"github.com/annop07/merchant-order-system/internal/inventory"
+	"github.com/annop07/merchant-order-system/internal/notify"
+	"github.com/annop07/merchant-order-system/internal/orders"
+	"github.com/annop07/merchant-order-system/internal/outbox"
 )
 
 // pubFunc adapts a function to outbox.Publisher.

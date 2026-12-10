@@ -20,7 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/your-username/merchant-order-system/internal/outbox"
+	"github.com/annop07/merchant-order-system/internal/outbox"
 )
 
 // ErrSimulatedOutage is returned for injected failures.

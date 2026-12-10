@@ -1,4 +1,4 @@
-module github.com/your-username/merchant-order-system
+module github.com/annop07/merchant-order-system
 
 go 1.26.5
 

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/your-username/merchant-order-system/internal/events"
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/events"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
 )
 
 // Status is the lifecycle state of an order.

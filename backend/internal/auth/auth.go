@@ -16,8 +16,8 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/your-username/merchant-order-system/internal/platform/apperr"
-	"github.com/your-username/merchant-order-system/internal/platform/httpx"
+	"github.com/annop07/merchant-order-system/internal/platform/apperr"
+	"github.com/annop07/merchant-order-system/internal/platform/httpx"
 )
 
 type ctxKey struct{}

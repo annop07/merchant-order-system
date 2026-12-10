@@ -12,11 +12,11 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/your-username/merchant-order-system/internal/notify"
-	"github.com/your-username/merchant-order-system/internal/outbox"
-	"github.com/your-username/merchant-order-system/internal/platform/config"
-	"github.com/your-username/merchant-order-system/internal/platform/database"
-	"github.com/your-username/merchant-order-system/migrations"
+	"github.com/annop07/merchant-order-system/internal/notify"
+	"github.com/annop07/merchant-order-system/internal/outbox"
+	"github.com/annop07/merchant-order-system/internal/platform/config"
+	"github.com/annop07/merchant-order-system/internal/platform/database"
+	"github.com/annop07/merchant-order-system/migrations"
 )
 
 func main() {
