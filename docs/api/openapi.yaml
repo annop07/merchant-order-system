@@ -1,0 +1,456 @@
+openapi: 3.0.3
+info:
+  title: Merchant Order Reliability System API
+  version: 0.2.0
+  description: |
+    Order management for a single restaurant/merchant, designed to stay correct under
+    concurrent requests and client retries.
+
+    * All amounts are integers in **satang** (1 THB = 100 satang).
+    * Success bodies are `{"data": ...}`; errors are `{"error": {...}}` (see `Error`).
+    * Every response carries an `X-Request-Id` header; error bodies repeat it as `request_id`.
+servers:
+  - url: http://localhost:8080
+
+tags:
+  - name: Orders (customer)
+  - name: Orders (merchant)
+  - name: Products
+  - name: System
+
+# Shared responses for all order transition endpoints (YAML anchor, used below).
+x-transition-responses: &transitionResponses
+  '200':
+    description: Order after the transition
+    content: { application/json: { schema: { $ref: '#/components/schemas/OrderResponse' } } }
+  '400':
+    description: '`VALIDATION_FAILED` / `INVALID_JSON`'
+    content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  '401':
+    description: '`UNAUTHORIZED`'
+    content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  '404':
+    description: '`ORDER_NOT_FOUND`'
+    content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+  '409':
+    description: '`INVALID_STATE_TRANSITION`: action not allowed from the current status; nothing changed'
+    content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+paths:
+  /api/v1/orders:
+    post:
+      tags: [Orders (customer)]
+      summary: Place an order (reserves stock)
+      description: |
+        Reserves stock for every line atomically. Requires an `Idempotency-Key`:
+        repeating the same request with the same key returns the original order instead of
+        creating a new one.
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderResponse' }
+        '200':
+          description: Replay of an earlier request with the same key and payload
+          headers:
+            Idempotent-Replayed:
+              schema: { type: string, enum: ['true'] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404':
+          description: '`MERCHANT_NOT_FOUND`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '409':
+          description: '`INSUFFICIENT_INVENTORY`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '422':
+          description: '`IDEMPOTENCY_KEY_REUSED` (same key, different payload) or `PRODUCT_UNAVAILABLE`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    get:
+      tags: [Orders (merchant)]
+      summary: Order history (newest first, cursor pagination)
+      security: [{ merchantToken: [] }]
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          description: Opaque value from the previous page's `next_cursor`.
+          schema: { type: string }
+      responses:
+        '200':
+          description: One page of orders
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Order' }
+                  next_cursor:
+                    type: string
+                    description: Absent on the last page.
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/orders/stats:
+    get:
+      tags: [Orders (merchant)]
+      summary: Order counts by status and completed revenue
+      security: [{ merchantToken: [] }]
+      responses:
+        '200':
+          description: Stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      count_by_status:
+                        type: object
+                        additionalProperties: { type: integer }
+                        example: { CREATED: 3, ACCEPTED: 1, PREPARING: 0, READY: 0, COMPLETED: 12, REJECTED: 1, CANCELLED: 2 }
+                      completed_revenue_satang: { type: integer, format: int64 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/orders/{id}:
+    get:
+      tags: [Orders (merchant)]
+      summary: Get one order
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      responses:
+        '200':
+          description: The order
+          content: { application/json: { schema: { $ref: '#/components/schemas/OrderResponse' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/OrderNotFound' }
+
+  /api/v1/orders/{id}/accept:
+    post:
+      tags: [Orders (merchant)]
+      summary: CREATED → ACCEPTED
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      responses: *transitionResponses
+  /api/v1/orders/{id}/reject:
+    post:
+      tags: [Orders (merchant)]
+      summary: CREATED → REJECTED (releases reserved stock)
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses: *transitionResponses
+  /api/v1/orders/{id}/start-preparation:
+    post:
+      tags: [Orders (merchant)]
+      summary: ACCEPTED → PREPARING (consumes reserved stock)
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      responses: *transitionResponses
+  /api/v1/orders/{id}/mark-ready:
+    post:
+      tags: [Orders (merchant)]
+      summary: PREPARING → READY
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      responses: *transitionResponses
+  /api/v1/orders/{id}/complete:
+    post:
+      tags: [Orders (merchant)]
+      summary: READY → COMPLETED
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      responses: *transitionResponses
+  /api/v1/orders/{id}/cancel:
+    post:
+      tags: [Orders (merchant)]
+      summary: CREATED or ACCEPTED → CANCELLED (releases reserved stock)
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/OrderID' }]
+      requestBody: { $ref: '#/components/requestBodies/Reason' }
+      responses: *transitionResponses
+
+  /api/v1/products:
+    get:
+      tags: [Products]
+      summary: List products
+      security: [{ merchantToken: [] }]
+      responses:
+        '200':
+          description: All products of the merchant, by name
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: '#/components/schemas/Product' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Products]
+      summary: Create a product
+      security: [{ merchantToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sku, name, price_satang]
+              additionalProperties: false
+              properties:
+                sku: { type: string, minLength: 1, maxLength: 64, example: KAPRAO }
+                name: { type: string, minLength: 1, maxLength: 200, example: Pad Kra Pao }
+                price_satang: { type: integer, format: int64, minimum: 0, maximum: 100000000, example: 6500 }
+                initial_stock: { type: integer, minimum: 0, maximum: 100000, default: 0 }
+      responses:
+        '201':
+          description: Created
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductResponse' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: '`SKU_ALREADY_EXISTS`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /api/v1/products/{id}:
+    get:
+      tags: [Products]
+      summary: Get a product
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/ProductID' }]
+      responses:
+        '200':
+          description: The product
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductResponse' } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ProductNotFound' }
+    patch:
+      tags: [Products]
+      summary: Update name, price or active flag
+      description: SKU is immutable. Stock is changed with stock adjustments. Existing orders keep their price snapshot.
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/ProductID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                name: { type: string, minLength: 1, maxLength: 200 }
+                price_satang: { type: integer, format: int64, minimum: 0 }
+                is_active: { type: boolean }
+      responses:
+        '200':
+          description: Updated
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductResponse' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ProductNotFound' }
+
+  /api/v1/products/{id}/stock-adjustments:
+    post:
+      tags: [Products]
+      summary: Restock or write off stock
+      security: [{ merchantToken: [] }]
+      parameters: [{ $ref: '#/components/parameters/ProductID' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delta, reason]
+              additionalProperties: false
+              properties:
+                delta: { type: integer, description: 'Non-zero, -100000..100000', example: 10 }
+                reason: { type: string, minLength: 1, maxLength: 200, example: morning delivery }
+      responses:
+        '200':
+          description: Product after the adjustment
+          content: { application/json: { schema: { $ref: '#/components/schemas/ProductResponse' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/ProductNotFound' }
+        '409':
+          description: '`STOCK_BELOW_RESERVED`: on-hand would drop below stock reserved for open orders'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /health/live:
+    get:
+      tags: [System]
+      summary: Process is up
+      responses: { '200': { description: OK } }
+  /health/ready:
+    get:
+      tags: [System]
+      summary: Database reachable
+      responses:
+        '200': { description: Ready }
+        '503': { description: '`NOT_READY`' }
+
+components:
+  securitySchemes:
+    merchantToken:
+      type: http
+      scheme: bearer
+      description: Merchant API token (see ADR-008).
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Client-generated unique key per logical order (e.g. a UUID). 1-255 characters.
+      schema: { type: string, minLength: 1, maxLength: 255 }
+    OrderID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ProductID:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  requestBodies:
+    Reason:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            properties:
+              reason: { type: string, maxLength: 500, example: Out of pork }
+
+  responses:
+    BadRequest:
+      description: '`VALIDATION_FAILED` (see `details`), `INVALID_JSON`, `IDEMPOTENCY_KEY_REQUIRED`, `BODY_TOO_LARGE`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    Unauthorized:
+      description: '`UNAUTHORIZED`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    OrderNotFound:
+      description: '`ORDER_NOT_FOUND` (also for orders of other merchants)'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+    ProductNotFound:
+      description: '`PRODUCT_NOT_FOUND`'
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  schemas:
+    OrderStatus:
+      type: string
+      enum: [CREATED, ACCEPTED, PREPARING, READY, COMPLETED, REJECTED, CANCELLED]
+    OrderAction:
+      type: string
+      enum: [accept, reject, start-preparation, mark-ready, complete, cancel]
+
+    CreateOrderRequest:
+      type: object
+      required: [merchant_id, customer_name, items]
+      additionalProperties: false
+      properties:
+        merchant_id: { type: string, format: uuid, example: 00000000-0000-0000-0000-000000000001 }
+        customer_name: { type: string, minLength: 1, maxLength: 100, example: สมชาย }
+        note: { type: string, maxLength: 500, example: ไม่เผ็ด }
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [product_id, quantity]
+            additionalProperties: false
+            properties:
+              product_id: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 100 }
+
+    Order:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        order_number: { type: integer, format: int64 }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        customer_name: { type: string }
+        note: { type: string }
+        subtotal_satang: { type: integer, format: int64 }
+        status_reason: { type: string, description: Present for rejected/cancelled orders with a reason }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: { type: string, format: uuid }
+              product_name: { type: string, description: Snapshot at order time }
+              unit_price_satang: { type: integer, format: int64, description: Snapshot at order time }
+              quantity: { type: integer }
+              line_total_satang: { type: integer, format: int64 }
+        allowed_actions:
+          type: array
+          description: Actions valid from the current status (drives dashboard buttons; the server still validates).
+          items: { $ref: '#/components/schemas/OrderAction' }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        completed_at: { type: string, format: date-time }
+    OrderResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Order' }
+
+    Product:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sku: { type: string }
+        name: { type: string }
+        price_satang: { type: integer, format: int64 }
+        on_hand_qty: { type: integer, description: Physical stock }
+        reserved_qty: { type: integer, description: Promised to open orders }
+        available_qty: { type: integer, description: on_hand_qty - reserved_qty }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ProductResponse:
+      type: object
+      properties:
+        data: { $ref: '#/components/schemas/Product' }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, example: INSUFFICIENT_INVENTORY }
+            message: { type: string, example: Not enough inventory available. }
+            details:
+              type: object
+              additionalProperties: { type: string }
+              example: { product_id: 7ccdcf82-c296-4ce4-8375-b8886536c176, requested: '2', available: '1' }
+            request_id: { type: string }

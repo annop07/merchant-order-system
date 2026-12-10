@@ -1,0 +1,135 @@
+# Merchant Order Reliability System
+
+A restaurant order-management backend built to stay **correct under concurrent requests,
+client retries and partial failures**: no overselling, no duplicate orders, no
+double-restocked cancellations, no lost events.
+
+**Stack:** Go 1.26 · chi · pgx · PostgreSQL 17 · Docker Compose · Testcontainers · GitHub Actions
+(React dashboard, outbox worker and k6 load tests are the next milestones, see [Roadmap](#roadmap).)
+
+## What problem does it solve?
+
+| Failure | What goes wrong | How this system prevents it | Proven by |
+|---|---|---|---|
+| Overselling | Two customers buy the last unit at the same moment | Atomic conditional `UPDATE ... WHERE on_hand - reserved >= q` + CHECK constraints | 100 concurrent orders vs 20 units → exactly 20 succeed |
+| Duplicate orders | Client retries after a timeout | Required `Idempotency-Key`, unique per merchant, inserted *first* so concurrent duplicates wait and replay | 10 simultaneous identical requests → 1 order, stock reserved once |
+| Double restock | "Cancel" pressed twice | Order row locked `FOR UPDATE` + explicit state machine | 10 concurrent cancels → 1 succeeds, stock released once |
+| Illegal status jumps | `CREATED → COMPLETED` | Server-side state machine; clients send *actions*, not statuses | Full status × action matrix unit-tested |
+| Lost events | Crash between DB commit and publish | Transactional outbox: event row written in the same transaction | Every committed change has exactly one event |
+| Deadlocks | Multi-item orders lock rows in different orders | Rows always locked in ascending product-ID order | 60 concurrent A+B / B+A orders, all succeed |
+
+The protections are layered on purpose: when I deleted the order-row lock to check the
+tests, the concurrency test failed, *and* the conditional UPDATE plus CHECK constraint
+still stopped stock from being corrupted. Details are in
+[docs/testing/test-plan.md](docs/testing/test-plan.md#do-the-tests-actually-catch-bugs-mutation-check).
+
+## Order lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> CREATED: place order (reserve stock)
+    CREATED --> ACCEPTED: accept
+    CREATED --> REJECTED: reject (release stock)
+    CREATED --> CANCELLED: cancel (release stock)
+    ACCEPTED --> PREPARING: start-preparation (consume stock)
+    ACCEPTED --> CANCELLED: cancel (release stock)
+    PREPARING --> READY: mark-ready
+    READY --> COMPLETED: complete
+    COMPLETED --> [*]
+    REJECTED --> [*]
+    CANCELLED --> [*]
+```
+
+Why stock is reserved at order time and consumed when cooking starts:
+[ADR-004](docs/decisions/ADR-004-inventory-reservation-timing.md).
+
+## Quick start
+
+Requirements: Docker. (Go 1.26 only if you want to run tests or the API outside Docker.)
+
+```bash
+make up            # Postgres + API on http://localhost:8080
+```
+
+A demo merchant (`00000000-0000-0000-0000-000000000001`) is created with the development
+token `dev-merchant-token`.
+
+```bash
+TOKEN="Authorization: Bearer dev-merchant-token"
+
+# 1. Merchant adds a product with 5 in stock (prices are in satang: 6500 = 65.00 THB)
+curl -s -X POST localhost:8080/api/v1/products -H "$TOKEN" -H 'Content-Type: application/json' \
+  -d '{"sku":"KAPRAO","name":"Pad Kra Pao","price_satang":6500,"initial_stock":5}'
+
+# 2. Customer places an order (run it twice: the second call returns the same order)
+curl -s -i -X POST localhost:8080/api/v1/orders -H 'Idempotency-Key: demo-1' -H 'Content-Type: application/json' \
+  -d '{"merchant_id":"00000000-0000-0000-0000-000000000001","customer_name":"Somchai",
+       "items":[{"product_id":"<product id>","quantity":2}]}'
+
+# 3. Merchant moves it through the lifecycle
+curl -s -X POST localhost:8080/api/v1/orders/<order id>/accept -H "$TOKEN"
+curl -s -X POST localhost:8080/api/v1/orders/<order id>/complete -H "$TOKEN"   # 409 INVALID_STATE_TRANSITION
+```
+
+Full API: [docs/api/openapi.yaml](docs/api/openapi.yaml) (open it in https://editor.swagger.io).
+
+## Tests
+
+```bash
+make test-unit          # state machine, validation, hashing (no Docker)
+make test-integration   # real Postgres via Testcontainers, with -race
+```
+
+## Project structure
+
+```
+backend/
+  cmd/api/               entry point: config, migrations, HTTP server, graceful shutdown
+  internal/
+    orders/              state machine, idempotent creation, transitions, history, stats
+    inventory/           the ONLY code that changes stock (reserve/release/consume/adjust)
+    products/            catalogue
+    events/              transactional outbox writer
+    auth/                bearer-token middleware
+    server/              router + middleware wiring
+    platform/            config, database (tx, migrations), apperr, httpx
+  migrations/            SQL schema (embedded into the binary)
+  tests/                 integration, concurrency and API tests
+docs/
+  requirements.md        problem, users, FR/NFR, business rules
+  architecture/          overview + sequence diagrams, database/ERD
+  decisions/             ADR-001 … ADR-008
+  api/openapi.yaml
+  testing/test-plan.md
+```
+
+**Reading order for reviewers:** `orders/statemachine.go` → `inventory/inventory.go` →
+`orders/service.go` (`Create`, `Transition`) → `tests/concurrency_test.go`.
+
+## Key design decisions
+
+| ADR | Decision |
+|---|---|
+| [001](docs/decisions/ADR-001-modular-monolith.md) | Modular monolith: one ACID transaction beats a distributed saga at this size |
+| [002](docs/decisions/ADR-002-postgresql.md) | PostgreSQL only; Redis deferred until a measured need (avoid a second source of truth for stock) |
+| [003](docs/decisions/ADR-003-go-chi-pgx.md) | chi + pgx with handwritten SQL: the SQL *is* the correctness logic |
+| [004](docs/decisions/ADR-004-inventory-reservation-timing.md) | Reserve on create, consume on start-preparation, no cancel after cooking starts |
+| [005](docs/decisions/ADR-005-concurrency-control.md) | Conditional UPDATE for stock, `FOR UPDATE` for order transitions, ordered locking |
+| [006](docs/decisions/ADR-006-idempotency.md) | Idempotency key + request hash on the order row |
+| [007](docs/decisions/ADR-007-transactional-outbox.md) | Transactional outbox, at-least-once delivery, idempotent consumers |
+| [008](docs/decisions/ADR-008-merchant-api-token-auth.md) | Hashed merchant API tokens for v1 |
+
+## Roadmap
+
+- [x] **Week 1:** requirements, business rules, ERD, state machine, OpenAPI, ADRs
+- [x] **Week 2:** Go backend, migrations, products, orders, inventory transactions, idempotency, outbox writes, concurrency tests, CI
+- [ ] **Week 3:** React + TypeScript merchant dashboard
+- [ ] **Week 4:** outbox worker (`FOR UPDATE SKIP LOCKED`, exponential backoff, dead-lettering), worker-restart tests
+- [ ] **Week 5:** k6 load tests (p50/p95/p99 at 50–100 RPS), index benchmarks with `EXPLAIN ANALYZE`, demo video
+
+## Known limitations
+
+- Orders nobody answers keep their reservation until rejected/cancelled; auto-expiry is future work.
+- Customers cannot look up their own order yet (needs a customer token).
+- Single API token per merchant; no staff accounts yet (ADR-008).
+- Performance has **not** been measured yet. No latency numbers are claimed until the week-5 k6 runs.
