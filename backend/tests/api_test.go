@@ -77,6 +77,10 @@ func TestAPI_OrderFlowAndErrorContract(t *testing.T) {
 		t.Fatalf("no token: %d %v", r.Status, r.Body)
 	}
 
+	if r := api.do("GET", "/api/v1/merchant", nil, authHeader); r.Status != 200 || dataOf(r)["id"] != merchantID {
+		t.Fatalf("merchant: %d %v", r.Status, r.Body)
+	}
+
 	r := api.do("POST", "/api/v1/products", map[string]any{
 		"sku": "KAPRAO", "name": "Pad Kra Pao", "price_satang": 6500, "initial_stock": 3,
 	}, authHeader)

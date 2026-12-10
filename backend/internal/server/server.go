@@ -58,6 +58,21 @@ func New(pool *pgxpool.Pool, log *slog.Logger) http.Handler {
 			})
 		})
 
+		// Lets the dashboard verify a token and learn which merchant it belongs to.
+		r.With(auth.Middleware(pool)).Get("/merchant", func(w http.ResponseWriter, r *http.Request) {
+			var m struct {
+				ID   string `json:"id"`
+				Name string `json:"name"`
+			}
+			err := pool.QueryRow(r.Context(), "SELECT id, name FROM merchants WHERE id = $1",
+				auth.MerchantID(r.Context())).Scan(&m.ID, &m.Name)
+			if err != nil {
+				httpx.WriteError(w, r, err)
+				return
+			}
+			httpx.WriteData(w, http.StatusOK, m)
+		})
+
 		r.Route("/products", func(r chi.Router) {
 			r.Use(auth.Middleware(pool))
 			productHandler.Routes(r)

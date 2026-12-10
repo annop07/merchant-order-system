@@ -190,6 +190,26 @@ paths:
       requestBody: { $ref: '#/components/requestBodies/Reason' }
       responses: *transitionResponses
 
+  /api/v1/merchant:
+    get:
+      tags: [System]
+      summary: The merchant that owns the bearer token
+      security: [{ merchantToken: [] }]
+      responses:
+        '200':
+          description: Merchant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      name: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
   /api/v1/products:
     get:
       tags: [Products]

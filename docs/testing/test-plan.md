@@ -56,6 +56,18 @@ The `FOR UPDATE` was deleted from the order-row lock in `orders.Service.Transiti
 
 The lock was restored afterwards.
 
+## Frontend (week 3)
+
+| Check | How | Result (2026-12-11) |
+|---|---|---|
+| Unit tests | Vitest: baht→satang parsing (incl. float traps like `1.15`), timers, ticket numbers, API error mapping | 21 pass |
+| Types / lint | `tsc -b` (strict), oxlint | Clean |
+| Manual E2E in a browser against the real API | Login; accept and reject (with reason, verified stored via API); stock write-off refused with `STOCK_BELOW_RESERVED` toast; place order + "retry same request" → 201 then 200 replayed with the same order number | Pass |
+| Live drills from the simulator | Rush hour: 30 orders vs 11 in stock → 11 created, 19 `INSUFFICIENT_INVENTORY`. Duplicate storm: 1 created, 9 replayed | Pass |
+| Responsive | 375 px (no horizontal overflow), 800 px, 1400 px | Pass |
+
+No automated browser (Playwright) tests yet: candidate for week 5.
+
 ## Still to do
 
 - Week 4: worker crash/restart test, duplicate-delivery test with an idempotent consumer.

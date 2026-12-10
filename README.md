@@ -4,8 +4,11 @@ A restaurant order-management backend built to stay **correct under concurrent r
 client retries and partial failures**: no overselling, no duplicate orders, no
 double-restocked cancellations, no lost events.
 
-**Stack:** Go 1.26 · chi · pgx · PostgreSQL 17 · Docker Compose · Testcontainers · GitHub Actions
-(React dashboard, outbox worker and k6 load tests are the next milestones, see [Roadmap](#roadmap).)
+**Stack:** Go 1.26 · chi · pgx · PostgreSQL 17 · React 19 + TypeScript · TanStack Query · Tailwind CSS v4 ·
+Docker Compose · Testcontainers · Vitest · GitHub Actions
+(Outbox worker and k6 load tests are the next milestones, see [Roadmap](#roadmap).)
+
+![Order board: live kitchen tickets grouped by status](docs/images/board.jpg)
 
 ## What problem does it solve?
 
@@ -22,6 +25,28 @@ The protections are layered on purpose: when I deleted the order-row lock to che
 tests, the concurrency test failed, *and* the conditional UPDATE plus CHECK constraint
 still stopped stock from being corrupted. Details are in
 [docs/testing/test-plan.md](docs/testing/test-plan.md#do-the-tests-actually-catch-bugs-mutation-check).
+
+## Merchant dashboard
+
+"The pass" is the counter where a kitchen hands finished plates to service. Orders appear as
+tickets on a rail and move left to right.
+
+| Page | What it does |
+|---|---|
+| **Board** | Live columns New → Accepted → Cooking → Ready (polls every 3 s). Ticket timers turn amber after 5 min and red after 10 min. Buttons come from the API's `allowed_actions`, and reject/cancel ask for a reason. |
+| **Products** | Menu and stock. Each bar shows on-hand vs. reserved. Stock adjustments with a reason, and an on-sale toggle. |
+| **History** | All orders with cursor pagination ("load older"), status filters, revenue and per-status counts. Rows expand to show details. |
+| **Simulator** | Plays the customer app: build an order, see the raw API answer, and **retry the same request** to watch idempotency work. Also has two *reliability drills*: **rush hour** (N parallel orders against limited stock) and **duplicate storm** (10× one Idempotency-Key). |
+
+<p>
+  <img src="docs/images/products.jpg" width="49%" alt="Products and stock" />
+  <img src="docs/images/simulator.jpg" width="49%" alt="Order simulator" />
+</p>
+
+The dashboard keeps **no business rules of its own**: it shows whatever actions the API allows and
+surfaces API errors (with code and request ID) as toasts. A client-side hint such as "stock would
+go below reserved" is only a hint, and the server's answer wins. Design notes are in
+[docs/architecture/frontend.md](docs/architecture/frontend.md).
 
 ## Order lifecycle
 
@@ -49,10 +74,12 @@ Requirements: Docker. (Go 1.26 only if you want to run tests or the API outside 
 
 ```bash
 make up            # Postgres + API on http://localhost:8080
+make seed          # optional: demo menu + orders in every status
+make dashboard     # React dashboard on http://localhost:5173 (Node 24)
 ```
 
 A demo merchant (`00000000-0000-0000-0000-000000000001`) is created with the development
-token `dev-merchant-token`.
+token `dev-merchant-token`. Paste it on the dashboard's login screen.
 
 ```bash
 TOKEN="Authorization: Bearer dev-merchant-token"
@@ -78,6 +105,7 @@ Full API: [docs/api/openapi.yaml](docs/api/openapi.yaml) (open it in https://edi
 ```bash
 make test-unit          # state machine, validation, hashing (no Docker)
 make test-integration   # real Postgres via Testcontainers, with -race
+make test-frontend      # typecheck, lint, Vitest (money parsing, timers, API error mapping)
 ```
 
 ## Project structure
@@ -95,6 +123,12 @@ backend/
     platform/            config, database (tx, migrations), apperr, httpx
   migrations/            SQL schema (embedded into the binary)
   tests/                 integration, concurrency and API tests
+frontend/
+  src/api/               typed API client, TanStack Query hooks
+  src/pages/             Board, Products, History, Simulator, Login
+  src/components/        Ticket, Layout, dialogs, toasts
+  src/lib/               money/time formatting, status metadata
+scripts/seed-demo.sh     demo data
 docs/
   requirements.md        problem, users, FR/NFR, business rules
   architecture/          overview + sequence diagrams, database/ERD
@@ -123,7 +157,7 @@ docs/
 
 - [x] **Week 1:** requirements, business rules, ERD, state machine, OpenAPI, ADRs
 - [x] **Week 2:** Go backend, migrations, products, orders, inventory transactions, idempotency, outbox writes, concurrency tests, CI
-- [ ] **Week 3:** React + TypeScript merchant dashboard
+- [x] **Week 3:** React + TypeScript merchant dashboard, customer simulator with live reliability drills
 - [ ] **Week 4:** outbox worker (`FOR UPDATE SKIP LOCKED`, exponential backoff, dead-lettering), worker-restart tests
 - [ ] **Week 5:** k6 load tests (p50/p95/p99 at 50–100 RPS), index benchmarks with `EXPLAIN ANALYZE`, demo video
 
@@ -131,5 +165,7 @@ docs/
 
 - Orders nobody answers keep their reservation until rejected/cancelled; auto-expiry is future work.
 - Customers cannot look up their own order yet (needs a customer token).
+- The dashboard polls every 3 s rather than receiving pushes (WebSockets/SSE are an optional extra).
+- The dashboard token lives in `sessionStorage`, which is acceptable for a demo but not for production auth.
 - Single API token per merchant; no staff accounts yet (ADR-008).
 - Performance has **not** been measured yet. No latency numbers are claimed until the week-5 k6 runs.

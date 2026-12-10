@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/*
+ * "The Pass": the counter where a kitchen hands finished plates to service.
+ * Dark warm-steel surfaces, orders as thermal-paper tickets clipped to a rail.
+ */
+@theme {
+  --font-display: 'Bricolage Grotesque Variable', 'IBM Plex Sans Thai', sans-serif;
+  --font-sans: 'Instrument Sans', 'IBM Plex Sans Thai', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'IBM Plex Sans Thai', monospace;
+
+  --color-steel-950: #14110e;
+  --color-steel-900: #1c1814;
+  --color-steel-850: #231e19;
+  --color-steel-800: #2b251f;
+  --color-steel-700: #3d362d;
+  --color-steel-600: #564d41;
+  --color-steel-500: #807563;
+  --color-steel-400: #a39884;
+  --color-steel-300: #c7bda9;
+  --color-steel-100: #efe8da;
+
+  --color-paper: #f4ecdc;
+  --color-paper-dim: #e6d9bf;
+  --color-ink: #1d1a16;
+  --color-ink-soft: #5e5548;
+
+  --color-chili: #e2432a;
+  --color-ember: #ef7d2d;
+  --color-mustard: #e3a92b;
+  --color-basil: #5aa564;
+
+  --animate-print: print 520ms cubic-bezier(0.2, 0.9, 0.25, 1.05) both;
+  --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
+  --animate-rise: rise 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+
+  @keyframes print {
+    0% {
+      opacity: 0;
+      transform: translateY(-18px);
+      clip-path: inset(0 0 100% 0);
+    }
+    60% {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+    100% {
+      transform: translateY(0);
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes pulse-dot {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-basil) 70%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 9px transparent;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-steel-950 font-sans text-steel-100 antialiased;
+    min-height: 100dvh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgb(239 125 45 / 0.09), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgb(226 67 42 / 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+  /* Film grain over everything, very faint. Purely decorative. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-mustard);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-mustard);
+    color: var(--color-ink);
+  }
+}
+
+@layer components {
+  /* Thermal paper ticket with a torn zig-zag bottom edge. */
+  .ticket {
+    --tooth: 14px;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 27px, rgb(29 26 22 / 0.035) 27px 28px),
+      var(--color-paper);
+    color: var(--color-ink);
+    padding-bottom: calc(var(--tooth) / 2 + 0.75rem);
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat,
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth)
+        calc(var(--tooth) / 2) repeat-x;
+  }
+  .ticket-shadow {
+    filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45)) drop-shadow(0 1px 0 rgb(0 0 0 / 0.3));
+  }
+  .rule-dashed {
+    border-top: 1.5px dashed rgb(29 26 22 / 0.28);
+  }
+  /* Brushed-metal rail the tickets hang from. */
+  .rail {
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%, rgb(0 0 0 / 0.35)),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 3px), var(--color-steel-700);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 2px 6px rgb(0 0 0 / 0.5);
+  }
+  .panel {
+    @apply rounded-2xl border border-steel-800 bg-steel-900/80 backdrop-blur-sm;
+  }
+  .btn,
+  .btn-primary,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-chili text-paper shadow-[0_2px_0_rgb(0_0_0/0.35)] hover:bg-[#ef5137] active:translate-y-px;
+  }
+  .btn-ghost {
+    @apply border border-steel-700 text-steel-300 hover:border-steel-500 hover:text-steel-100;
+  }
+  .field {
+    @apply w-full rounded-lg border border-steel-700 bg-steel-950/70 px-3 py-2 text-sm text-steel-100
+      placeholder:text-steel-600 focus:border-mustard focus:outline-none;
+  }
+  .label {
+    @apply mb-1.5 block font-mono text-[11px] font-medium tracking-[0.14em] text-steel-400 uppercase;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] tracking-[0.18em] text-steel-500 uppercase;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
