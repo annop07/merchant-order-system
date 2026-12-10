@@ -133,6 +133,7 @@ balanced ledger, k6's created count equal to DB rows, and every outbox event del
 
 ## Still to do
 
-- `EXPLAIN ANALYZE` of order history and stats on the ~200k-order dataset, with and without indexes.
+- `EXPLAIN ANALYZE` of order history and stats on the ~200k-order dataset (created by
+  `DURATION=30s loadtest/run.sh step`), with and without indexes.
 - Outbox worker throughput improvements, measured against the step test.
 - Automated browser tests (Playwright).

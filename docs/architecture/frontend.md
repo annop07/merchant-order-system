@@ -29,8 +29,9 @@ page component ─▶ hook (src/api/hooks.ts) ─▶ api client (src/api/client.
   network errors are retried twice.
 - **Money:** amounts stay integer satang end to end. User input like `65.50` is parsed with string
   arithmetic (`parseBahtToSatang`), never `parseFloat(x) * 100`.
-- **Dev proxy:** Vite proxies `/api` and `/health` to `localhost:8080`, so the browser sees one
-  origin and the API needs no CORS configuration.
+- **One origin, no CORS:** in development Vite proxies `/api` and `/health` to `localhost:8080`;
+  in Docker, nginx (`frontend/nginx.conf.template`) does the same for the production build and adds
+  security headers and caching. See [deployment.md](../deployment.md).
 
 ## Auth
 

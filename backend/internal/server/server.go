@@ -29,6 +29,11 @@ func New(pool *pgxpool.Pool, log *slog.Logger) http.Handler {
 
 	r := chi.NewRouter()
 	r.Use(requestID)
+	// RealIP trusts True-Client-IP / X-Real-IP / X-Forwarded-For. That is only safe
+	// because every client reaches the API through nginx, which overwrites those
+	// headers with the address it saw (frontend/nginx.conf.template); in production
+	// the API port is not published (docker-compose.prod.yml). Anything keyed by
+	// client IP (e.g. a future rate limiter) depends on this.
 	r.Use(middleware.RealIP)
 	r.Use(requestLogger(log))
 	r.Use(middleware.Recoverer)
@@ -140,6 +145,7 @@ func requestLogger(log *slog.Logger) func(http.Handler) http.Handler {
 				"status", ww.Status(),
 				"duration_ms", float64(time.Since(start).Microseconds())/1000,
 				"request_id", middleware.GetReqID(r.Context()),
+				"remote_ip", r.RemoteAddr,
 			)
 		})
 	}

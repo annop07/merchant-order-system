@@ -39,6 +39,16 @@ jobs:
       - name: Integration and concurrency tests
         run: go test -race -count=3 ./tests/...
 
+  docker:
+    # The images people actually run: make sure both Dockerfiles still build.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build all images
+        run: docker compose build
+      - name: Production override renders
+        run: POSTGRES_PASSWORD=ci DEV_MERCHANT_TOKEN=ci docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+
   frontend:
     runs-on: ubuntu-latest
     defaults:

@@ -1,7 +1,8 @@
 .PHONY: up down logs fmt lint test test-unit test-integration run-local dashboard seed test-frontend worker-logs flaky worker-normal kill-worker loadtest loadtest-quick
 
-up: ## Start Postgres and the API
+up: ## Start everything: dashboard http://localhost:8088, API :8080, worker, Postgres
 	docker compose up --build -d
+	@echo "Dashboard: http://localhost:8088 (or WEB_PORT)  dev token: dev-merchant-token"
 
 down: ## Stop everything (keeps the database volume)
 	docker compose down
@@ -27,7 +28,7 @@ run-local: ## Run the API on the host against the compose Postgres
 	cd backend && DATABASE_URL="postgres://orders:orders-dev-password@localhost:5432/orders?sslmode=disable" \
 		DEV_MERCHANT_TOKEN=dev-merchant-token go run ./cmd/api
 
-dashboard: ## Merchant dashboard on http://localhost:5173 (needs `make up` first)
+dashboard: ## Vite dev server with hot reload on http://localhost:5173 (needs `make up` for the API)
 	cd frontend && npm install && npm run dev
 
 seed: ## Demo menu + orders in every status

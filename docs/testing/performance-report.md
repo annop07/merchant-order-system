@@ -104,8 +104,9 @@ subtotal update) and connection-pool tuning.
 
 **5. Dashboard reads are the slowest endpoints.** In the mixed test, board polls and stats were
 the highest p95 (about 17 ms at 50 customers), and `GET /orders/stats` counts every order of the
-merchant on each poll. The database now holds about 204k orders, which makes it a realistic dataset for
-the planned `EXPLAIN ANALYZE` / index comparison.
+merchant on each poll. The step test leaves about 204k orders in the database, a realistic dataset for
+the planned `EXPLAIN ANALYZE` / index comparison (after a database reset, regenerate it with
+`DURATION=30s loadtest/run.sh step`).
 
 **6. Unexplained, noted honestly:**
 - Latency at the lowest loads (mixed10, step200) was higher than at moderate loads. This is likely

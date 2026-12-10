@@ -88,16 +88,19 @@ Why stock is reserved at order time and consumed when cooking starts:
 
 ## Quick start
 
-Requirements: Docker. (Go 1.26 only if you want to run tests or the API outside Docker.)
+Requirements: Docker. (Go and Node are only needed to run tests or develop outside Docker.)
 
 ```bash
-make up            # Postgres + API (http://localhost:8080) + outbox worker
+make up            # Postgres + API + outbox worker + dashboard, all in Docker
 make seed          # optional: demo menu + orders in every status
-make dashboard     # React dashboard on http://localhost:5173 (Node 24)
 ```
 
-A demo merchant (`00000000-0000-0000-0000-000000000001`) is created with the development
-token `dev-merchant-token`. Paste it on the dashboard's login screen.
+Open **http://localhost:8088** and log in with the development token `dev-merchant-token`
+(a demo merchant `00000000-0000-0000-0000-000000000001` is created with it). The API is also
+reachable directly on http://localhost:8080. For frontend work with hot reload, use `make dashboard`
+(Vite on :5173).
+
+Deploying to a server (production override, secrets, TLS, backups): [docs/deployment.md](docs/deployment.md).
 
 ```bash
 TOKEN="Authorization: Bearer dev-merchant-token"
@@ -151,23 +154,29 @@ backend/
     notify/              mock notification service (idempotent consumer, failure injection)
     auth/                bearer-token middleware
     server/              router + middleware wiring
-    platform/            config, database (tx, migrations), apperr, httpx
+    platform/            config, database (tx, migrations), apperr, httpx, validate
   migrations/            SQL schema (embedded into the binary)
   tests/                 integration, concurrency and API tests
 frontend/
+  Dockerfile             Node build -> nginx (static files + /api proxy, security headers)
+  nginx.conf.template    + nginx-security-headers.conf
   src/api/               typed API client, TanStack Query hooks
   src/pages/             Board, Products, History, Events, Simulator, Login
   src/components/        Ticket, Layout, dialogs, toasts
   src/lib/               money/time formatting, status metadata
 loadtest/                k6 scripts (mixed, rate, hot, step), run.sh with SQL checks, report.mjs
 scripts/seed-demo.sh     demo data
+docker-compose.yml       local stack: web :8088, api :8080, postgres :5432, worker
+docker-compose.prod.yml  production override: only nginx exposed, secrets required
 docs/
   requirements.md        problem, users, FR/NFR, business rules
   architecture/          overview + sequence diagrams, database/ERD
-  decisions/             ADR-001 … ADR-008
   architecture/events.md event catalogue, lifecycle, guarantees, worker config
+  architecture/frontend.md dashboard design
+  decisions/             ADR-001 … ADR-009
   api/openapi.yaml
-  testing/test-plan.md
+  testing/               test plan, performance report
+  deployment.md          run locally, configuration, single-server production checklist
 ```
 
 **Reading order for reviewers:** `orders/statemachine.go` → `inventory/inventory.go` →
@@ -194,11 +203,14 @@ docs/
 - [x] **Week 3:** React + TypeScript merchant dashboard, customer simulator with live reliability drills
 - [x] **Week 4:** outbox worker (`FOR UPDATE SKIP LOCKED`, per-order ordering, backoff with jitter, dead letters), idempotent consumer, crash/restart tests, Events page
 - [x] **Week 5 (part 1):** k6 load tests (mixed 10/25/50 VUs, 50/100 RPS, hot product, step test to 2,000/s) with post-run correctness checks; performance report; independent code review and fixes
-- [ ] **Week 5 (part 2):** optimization from the findings (outbox worker throughput, `EXPLAIN ANALYZE` on 200k orders), deployment, demo video
+- [x] **Week 5 (part 2a):** Docker deployment setup: dashboard served by nginx in Compose (security headers, client-IP handling), production override, [deployment guide](docs/deployment.md)
+- [ ] **Week 5 (part 2b):** optimization from the findings (outbox worker throughput, `EXPLAIN ANALYZE` on a ~200k-order dataset), deploy to a real server, demo video
 
 ## Known limitations
 
 - Orders nobody answers keep their reservation until rejected/cancelled; auto-expiry is future work.
+- No rate limiting on `POST /api/v1/orders` yet, so one client can reserve a lot of stock with
+  orders it never intends to complete.
 - Customers cannot look up their own order yet (needs a customer token).
 - The dashboard polls every 3 s rather than receiving pushes (WebSockets/SSE are an optional extra).
 - The dashboard token lives in `sessionStorage`, which is acceptable for a demo but not for production auth.

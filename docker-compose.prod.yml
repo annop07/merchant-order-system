@@ -1,0 +1,29 @@
+# Production overrides for a single server:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Only the web container (nginx) is reachable from outside. Postgres and the API
+# stay on the internal Compose network; nginx proxies /api to the API.
+# Required secrets (put them in .env on the server, never in git):
+#   POSTGRES_PASSWORD, DEV_MERCHANT_TOKEN (the merchant's API token in v1)
+services:
+  postgres:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    restart: unless-stopped
+
+  api:
+    ports: !reset []
+    environment:
+      DATABASE_URL: postgres://orders:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/orders?sslmode=disable&pool_max_conns=20
+      DEV_MERCHANT_TOKEN: ${DEV_MERCHANT_TOKEN:?set DEV_MERCHANT_TOKEN to a long random value in .env}
+    restart: unless-stopped
+
+  worker:
+    environment:
+      DATABASE_URL: postgres://orders:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/orders?sslmode=disable&pool_max_conns=5
+      SINK_FAILURE_RATE: "0"
+      SINK_DELAY: 0s
+
+  web:
+    ports: !override ["${WEB_PORT:-80}:80"]

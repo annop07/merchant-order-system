@@ -44,6 +44,18 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # Merchant dashboard: static React build served by nginx, which also proxies
+  # /api to the API service, so the browser only ever talks to this origin.
+  web:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: http://api:8080
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
   # Load testing (not started by `make up`): loadtest/run.sh uses this service.
   k6:
     image: grafana/k6:2.4.0

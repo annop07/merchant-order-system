@@ -1,0 +1,59 @@
+# Rendered at container start; ${API_UPSTREAM} comes from the environment.
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    # Docker's internal DNS. Resolving per request (via the variable below)
+    # keeps working when the API container restarts and gets a new IP.
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api_upstream ${API_UPSTREAM};
+
+    # If a TLS proxy (Caddy, a load balancer) is put in front of this container,
+    # trust its X-Forwarded-For here so $remote_addr becomes the real client:
+    #   set_real_ip_from <proxy address or subnet>;
+    #   real_ip_header X-Forwarded-For;
+    # Never trust it from everyone: clients could then pick their own IP.
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+    gzip_min_length 1024;
+
+    include /etc/nginx/snippets/security-headers.conf;
+
+    # The API trusts these headers for the client IP (chi's RealIP middleware),
+    # so nginx overwrites them with the address it saw. Appending instead
+    # ($proxy_add_x_forwarded_for) would let a client send its own value first.
+    location /api/ {
+        proxy_pass $api_upstream;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header True-Client-IP "";
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 30s;
+    }
+
+    location /health/ {
+        proxy_pass $api_upstream;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header True-Client-IP "";
+    }
+
+    # Vite puts content-hashed files in /assets: safe to cache for a year.
+    location /assets/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    # Single-page app: unknown paths (/products, /history, …) get index.html,
+    # which must never be cached so new deploys are picked up immediately.
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
+    }
+}
