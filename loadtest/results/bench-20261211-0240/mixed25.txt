@@ -1,0 +1,400 @@
+ Container new-project-postgres-1 Running 
+ Container new-project-api-1 Running 
+ Container new-project-postgres-1 Waiting 
+ Container new-project-postgres-1 Healthy 
+ Container new-project-k6-run-8548d7c10495 Creating 
+ Container new-project-k6-run-8548d7c10495 Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/mixed.js
+        output: -
+
+     scenarios: (100.00%) 3 scenarios, 31 max VUs, 1m30s max duration (incl. graceful stop):
+              * customers: 25 looping VUs for 1m0s (exec: customer, gracefulStop: 30s)
+              * dashboards: 5 looping VUs for 1m0s (exec: dashboard, gracefulStop: 30s)
+              * kitchen: 1 looping VUs for 1m0s (exec: kitchen, gracefulStop: 30s)
+
+
+running (0m01.0s), 31/31 VUs, 15 complete and 0 interrupted iterations
+customers    [   2% ] 25 VUs  0m01.0s/1m0s
+dashboards   [   2% ] 5 VUs   0m01.0s/1m0s
+kitchen      [   2% ] 1 VUs   0m01.0s/1m0s
+
+running (0m02.0s), 31/31 VUs, 40 complete and 0 interrupted iterations
+customers    [   3% ] 25 VUs  0m02.0s/1m0s
+dashboards   [   3% ] 5 VUs   0m02.0s/1m0s
+kitchen      [   3% ] 1 VUs   0m02.0s/1m0s
+
+running (0m03.0s), 31/31 VUs, 70 complete and 0 interrupted iterations
+customers    [   5% ] 25 VUs  0m03.0s/1m0s
+dashboards   [   5% ] 5 VUs   0m03.0s/1m0s
+kitchen      [   5% ] 1 VUs   0m03.0s/1m0s
+
+running (0m04.0s), 31/31 VUs, 100 complete and 0 interrupted iterations
+customers    [   7% ] 25 VUs  0m04.0s/1m0s
+dashboards   [   7% ] 5 VUs   0m04.0s/1m0s
+kitchen      [   7% ] 1 VUs   0m04.0s/1m0s
+
+running (0m05.0s), 31/31 VUs, 131 complete and 0 interrupted iterations
+customers    [   8% ] 25 VUs  0m05.0s/1m0s
+dashboards   [   8% ] 5 VUs   0m05.0s/1m0s
+kitchen      [   8% ] 1 VUs   0m05.0s/1m0s
+
+running (0m06.0s), 31/31 VUs, 157 complete and 0 interrupted iterations
+customers    [  10% ] 25 VUs  0m06.0s/1m0s
+dashboards   [  10% ] 5 VUs   0m06.0s/1m0s
+kitchen      [  10% ] 1 VUs   0m06.0s/1m0s
+
+running (0m07.0s), 31/31 VUs, 187 complete and 0 interrupted iterations
+customers    [  12% ] 25 VUs  0m07.0s/1m0s
+dashboards   [  12% ] 5 VUs   0m07.0s/1m0s
+kitchen      [  12% ] 1 VUs   0m07.0s/1m0s
+
+running (0m08.0s), 31/31 VUs, 214 complete and 0 interrupted iterations
+customers    [  13% ] 25 VUs  0m08.0s/1m0s
+dashboards   [  13% ] 5 VUs   0m08.0s/1m0s
+kitchen      [  13% ] 1 VUs   0m08.0s/1m0s
+
+running (0m09.0s), 31/31 VUs, 239 complete and 0 interrupted iterations
+customers    [  15% ] 25 VUs  0m09.0s/1m0s
+dashboards   [  15% ] 5 VUs   0m09.0s/1m0s
+kitchen      [  15% ] 1 VUs   0m09.0s/1m0s
+
+running (0m10.0s), 31/31 VUs, 273 complete and 0 interrupted iterations
+customers    [  17% ] 25 VUs  0m10.0s/1m0s
+dashboards   [  17% ] 5 VUs   0m10.0s/1m0s
+kitchen      [  17% ] 1 VUs   0m10.0s/1m0s
+
+running (0m11.0s), 31/31 VUs, 298 complete and 0 interrupted iterations
+customers    [  18% ] 25 VUs  0m11.0s/1m0s
+dashboards   [  18% ] 5 VUs   0m11.0s/1m0s
+kitchen      [  18% ] 1 VUs   0m11.0s/1m0s
+
+running (0m12.0s), 31/31 VUs, 324 complete and 0 interrupted iterations
+customers    [  20% ] 25 VUs  0m12.0s/1m0s
+dashboards   [  20% ] 5 VUs   0m12.0s/1m0s
+kitchen      [  20% ] 1 VUs   0m12.0s/1m0s
+
+running (0m13.0s), 31/31 VUs, 356 complete and 0 interrupted iterations
+customers    [  22% ] 25 VUs  0m13.0s/1m0s
+dashboards   [  22% ] 5 VUs   0m13.0s/1m0s
+kitchen      [  22% ] 1 VUs   0m13.0s/1m0s
+
+running (0m14.0s), 31/31 VUs, 381 complete and 0 interrupted iterations
+customers    [  23% ] 25 VUs  0m14.0s/1m0s
+dashboards   [  23% ] 5 VUs   0m14.0s/1m0s
+kitchen      [  23% ] 1 VUs   0m14.0s/1m0s
+
+running (0m15.0s), 31/31 VUs, 410 complete and 0 interrupted iterations
+customers    [  25% ] 25 VUs  0m15.0s/1m0s
+dashboards   [  25% ] 5 VUs   0m15.0s/1m0s
+kitchen      [  25% ] 1 VUs   0m15.0s/1m0s
+
+running (0m16.0s), 31/31 VUs, 441 complete and 0 interrupted iterations
+customers    [  27% ] 25 VUs  0m16.0s/1m0s
+dashboards   [  27% ] 5 VUs   0m16.0s/1m0s
+kitchen      [  27% ] 1 VUs   0m16.0s/1m0s
+
+running (0m17.0s), 31/31 VUs, 470 complete and 0 interrupted iterations
+customers    [  28% ] 25 VUs  0m17.0s/1m0s
+dashboards   [  28% ] 5 VUs   0m17.0s/1m0s
+kitchen      [  28% ] 1 VUs   0m17.0s/1m0s
+
+running (0m18.0s), 31/31 VUs, 496 complete and 0 interrupted iterations
+customers    [  30% ] 25 VUs  0m18.0s/1m0s
+dashboards   [  30% ] 5 VUs   0m18.0s/1m0s
+kitchen      [  30% ] 1 VUs   0m18.0s/1m0s
+
+running (0m19.0s), 31/31 VUs, 530 complete and 0 interrupted iterations
+customers    [  32% ] 25 VUs  0m19.0s/1m0s
+dashboards   [  32% ] 5 VUs   0m19.0s/1m0s
+kitchen      [  32% ] 1 VUs   0m19.0s/1m0s
+
+running (0m20.0s), 31/31 VUs, 555 complete and 0 interrupted iterations
+customers    [  33% ] 25 VUs  0m20.0s/1m0s
+dashboards   [  33% ] 5 VUs   0m20.0s/1m0s
+kitchen      [  33% ] 1 VUs   0m20.0s/1m0s
+
+running (0m21.0s), 31/31 VUs, 584 complete and 0 interrupted iterations
+customers    [  35% ] 25 VUs  0m21.0s/1m0s
+dashboards   [  35% ] 5 VUs   0m21.0s/1m0s
+kitchen      [  35% ] 1 VUs   0m21.0s/1m0s
+
+running (0m22.0s), 31/31 VUs, 613 complete and 0 interrupted iterations
+customers    [  37% ] 25 VUs  0m22.0s/1m0s
+dashboards   [  37% ] 5 VUs   0m22.0s/1m0s
+kitchen      [  37% ] 1 VUs   0m22.0s/1m0s
+
+running (0m23.0s), 31/31 VUs, 640 complete and 0 interrupted iterations
+customers    [  38% ] 25 VUs  0m23.0s/1m0s
+dashboards   [  38% ] 5 VUs   0m23.0s/1m0s
+kitchen      [  38% ] 1 VUs   0m23.0s/1m0s
+
+running (0m24.0s), 31/31 VUs, 668 complete and 0 interrupted iterations
+customers    [  40% ] 25 VUs  0m24.0s/1m0s
+dashboards   [  40% ] 5 VUs   0m24.0s/1m0s
+kitchen      [  40% ] 1 VUs   0m24.0s/1m0s
+
+running (0m25.0s), 31/31 VUs, 699 complete and 0 interrupted iterations
+customers    [  42% ] 25 VUs  0m25.0s/1m0s
+dashboards   [  42% ] 5 VUs   0m25.0s/1m0s
+kitchen      [  42% ] 1 VUs   0m25.0s/1m0s
+
+running (0m26.0s), 31/31 VUs, 723 complete and 0 interrupted iterations
+customers    [  43% ] 25 VUs  0m26.0s/1m0s
+dashboards   [  43% ] 5 VUs   0m26.0s/1m0s
+kitchen      [  43% ] 1 VUs   0m26.0s/1m0s
+
+running (0m27.0s), 31/31 VUs, 745 complete and 0 interrupted iterations
+customers    [  45% ] 25 VUs  0m27.0s/1m0s
+dashboards   [  45% ] 5 VUs   0m27.0s/1m0s
+kitchen      [  45% ] 1 VUs   0m27.0s/1m0s
+
+running (0m28.0s), 31/31 VUs, 780 complete and 0 interrupted iterations
+customers    [  47% ] 25 VUs  0m28.0s/1m0s
+dashboards   [  47% ] 5 VUs   0m28.0s/1m0s
+kitchen      [  47% ] 1 VUs   0m28.0s/1m0s
+
+running (0m29.0s), 31/31 VUs, 810 complete and 0 interrupted iterations
+customers    [  48% ] 25 VUs  0m29.0s/1m0s
+dashboards   [  48% ] 5 VUs   0m29.0s/1m0s
+kitchen      [  48% ] 1 VUs   0m29.0s/1m0s
+
+running (0m30.0s), 31/31 VUs, 834 complete and 0 interrupted iterations
+customers    [  50% ] 25 VUs  0m30.0s/1m0s
+dashboards   [  50% ] 5 VUs   0m30.0s/1m0s
+kitchen      [  50% ] 1 VUs   0m30.0s/1m0s
+
+running (0m31.0s), 31/31 VUs, 863 complete and 0 interrupted iterations
+customers    [  52% ] 25 VUs  0m31.0s/1m0s
+dashboards   [  52% ] 5 VUs   0m31.0s/1m0s
+kitchen      [  52% ] 1 VUs   0m31.0s/1m0s
+
+running (0m32.0s), 31/31 VUs, 891 complete and 0 interrupted iterations
+customers    [  53% ] 25 VUs  0m32.0s/1m0s
+dashboards   [  53% ] 5 VUs   0m32.0s/1m0s
+kitchen      [  53% ] 1 VUs   0m32.0s/1m0s
+
+running (0m33.0s), 31/31 VUs, 915 complete and 0 interrupted iterations
+customers    [  55% ] 25 VUs  0m33.0s/1m0s
+dashboards   [  55% ] 5 VUs   0m33.0s/1m0s
+kitchen      [  55% ] 1 VUs   0m33.0s/1m0s
+
+running (0m34.0s), 31/31 VUs, 945 complete and 0 interrupted iterations
+customers    [  57% ] 25 VUs  0m34.0s/1m0s
+dashboards   [  57% ] 5 VUs   0m34.0s/1m0s
+kitchen      [  57% ] 1 VUs   0m34.0s/1m0s
+
+running (0m35.0s), 31/31 VUs, 976 complete and 0 interrupted iterations
+customers    [  58% ] 25 VUs  0m35.0s/1m0s
+dashboards   [  58% ] 5 VUs   0m35.0s/1m0s
+kitchen      [  58% ] 1 VUs   0m35.0s/1m0s
+
+running (0m36.0s), 31/31 VUs, 999 complete and 0 interrupted iterations
+customers    [  60% ] 25 VUs  0m36.0s/1m0s
+dashboards   [  60% ] 5 VUs   0m36.0s/1m0s
+kitchen      [  60% ] 1 VUs   0m36.0s/1m0s
+
+running (0m37.0s), 31/31 VUs, 1032 complete and 0 interrupted iterations
+customers    [  62% ] 25 VUs  0m37.0s/1m0s
+dashboards   [  62% ] 5 VUs   0m37.0s/1m0s
+kitchen      [  62% ] 1 VUs   0m37.0s/1m0s
+
+running (0m38.0s), 31/31 VUs, 1058 complete and 0 interrupted iterations
+customers    [  63% ] 25 VUs  0m38.0s/1m0s
+dashboards   [  63% ] 5 VUs   0m38.0s/1m0s
+kitchen      [  63% ] 1 VUs   0m38.0s/1m0s
+
+running (0m39.0s), 31/31 VUs, 1086 complete and 0 interrupted iterations
+customers    [  65% ] 25 VUs  0m39.0s/1m0s
+dashboards   [  65% ] 5 VUs   0m39.0s/1m0s
+kitchen      [  65% ] 1 VUs   0m39.0s/1m0s
+
+running (0m40.0s), 31/31 VUs, 1115 complete and 0 interrupted iterations
+customers    [  67% ] 25 VUs  0m40.0s/1m0s
+dashboards   [  67% ] 5 VUs   0m40.0s/1m0s
+kitchen      [  67% ] 1 VUs   0m40.0s/1m0s
+
+running (0m41.0s), 31/31 VUs, 1140 complete and 0 interrupted iterations
+customers    [  68% ] 25 VUs  0m41.0s/1m0s
+dashboards   [  68% ] 5 VUs   0m41.0s/1m0s
+kitchen      [  68% ] 1 VUs   0m41.0s/1m0s
+
+running (0m42.0s), 31/31 VUs, 1165 complete and 0 interrupted iterations
+customers    [  70% ] 25 VUs  0m42.0s/1m0s
+dashboards   [  70% ] 5 VUs   0m42.0s/1m0s
+kitchen      [  70% ] 1 VUs   0m42.0s/1m0s
+
+running (0m43.0s), 31/31 VUs, 1200 complete and 0 interrupted iterations
+customers    [  72% ] 25 VUs  0m43.0s/1m0s
+dashboards   [  72% ] 5 VUs   0m43.0s/1m0s
+kitchen      [  72% ] 1 VUs   0m43.0s/1m0s
+
+running (0m44.0s), 31/31 VUs, 1226 complete and 0 interrupted iterations
+customers    [  73% ] 25 VUs  0m44.0s/1m0s
+dashboards   [  73% ] 5 VUs   0m44.0s/1m0s
+kitchen      [  73% ] 1 VUs   0m44.0s/1m0s
+
+running (0m45.0s), 31/31 VUs, 1251 complete and 0 interrupted iterations
+customers    [  75% ] 25 VUs  0m45.0s/1m0s
+dashboards   [  75% ] 5 VUs   0m45.0s/1m0s
+kitchen      [  75% ] 1 VUs   0m45.0s/1m0s
+
+running (0m46.0s), 31/31 VUs, 1284 complete and 0 interrupted iterations
+customers    [  77% ] 25 VUs  0m46.0s/1m0s
+dashboards   [  77% ] 5 VUs   0m46.0s/1m0s
+kitchen      [  77% ] 1 VUs   0m46.0s/1m0s
+
+running (0m47.0s), 31/31 VUs, 1308 complete and 0 interrupted iterations
+customers    [  78% ] 25 VUs  0m47.0s/1m0s
+dashboards   [  78% ] 5 VUs   0m47.0s/1m0s
+kitchen      [  78% ] 1 VUs   0m47.0s/1m0s
+
+running (0m48.0s), 31/31 VUs, 1334 complete and 0 interrupted iterations
+customers    [  80% ] 25 VUs  0m48.0s/1m0s
+dashboards   [  80% ] 5 VUs   0m48.0s/1m0s
+kitchen      [  80% ] 1 VUs   0m48.0s/1m0s
+
+running (0m49.0s), 31/31 VUs, 1366 complete and 0 interrupted iterations
+customers    [  82% ] 25 VUs  0m49.0s/1m0s
+dashboards   [  82% ] 5 VUs   0m49.0s/1m0s
+kitchen      [  82% ] 1 VUs   0m49.0s/1m0s
+
+running (0m50.0s), 31/31 VUs, 1394 complete and 0 interrupted iterations
+customers    [  83% ] 25 VUs  0m50.0s/1m0s
+dashboards   [  83% ] 5 VUs   0m50.0s/1m0s
+kitchen      [  83% ] 1 VUs   0m50.0s/1m0s
+
+running (0m51.0s), 31/31 VUs, 1419 complete and 0 interrupted iterations
+customers    [  85% ] 25 VUs  0m51.0s/1m0s
+dashboards   [  85% ] 5 VUs   0m51.0s/1m0s
+kitchen      [  85% ] 1 VUs   0m51.0s/1m0s
+
+running (0m52.0s), 31/31 VUs, 1454 complete and 0 interrupted iterations
+customers    [  87% ] 25 VUs  0m52.0s/1m0s
+dashboards   [  87% ] 5 VUs   0m52.0s/1m0s
+kitchen      [  87% ] 1 VUs   0m52.0s/1m0s
+
+running (0m53.0s), 31/31 VUs, 1478 complete and 0 interrupted iterations
+customers    [  88% ] 25 VUs  0m53.0s/1m0s
+dashboards   [  88% ] 5 VUs   0m53.0s/1m0s
+kitchen      [  88% ] 1 VUs   0m53.0s/1m0s
+
+running (0m54.0s), 31/31 VUs, 1507 complete and 0 interrupted iterations
+customers    [  90% ] 25 VUs  0m54.0s/1m0s
+dashboards   [  90% ] 5 VUs   0m54.0s/1m0s
+kitchen      [  90% ] 1 VUs   0m54.0s/1m0s
+
+running (0m55.0s), 31/31 VUs, 1535 complete and 0 interrupted iterations
+customers    [  92% ] 25 VUs  0m55.0s/1m0s
+dashboards   [  92% ] 5 VUs   0m55.0s/1m0s
+kitchen      [  92% ] 1 VUs   0m55.0s/1m0s
+
+running (0m56.0s), 31/31 VUs, 1566 complete and 0 interrupted iterations
+customers    [  93% ] 25 VUs  0m56.0s/1m0s
+dashboards   [  93% ] 5 VUs   0m56.0s/1m0s
+kitchen      [  93% ] 1 VUs   0m56.0s/1m0s
+
+running (0m57.0s), 31/31 VUs, 1595 complete and 0 interrupted iterations
+customers    [  95% ] 25 VUs  0m57.0s/1m0s
+dashboards   [  95% ] 5 VUs   0m57.0s/1m0s
+kitchen      [  95% ] 1 VUs   0m57.0s/1m0s
+
+running (0m58.0s), 31/31 VUs, 1624 complete and 0 interrupted iterations
+customers    [  97% ] 25 VUs  0m58.0s/1m0s
+dashboards   [  97% ] 5 VUs   0m58.0s/1m0s
+kitchen      [  97% ] 1 VUs   0m58.0s/1m0s
+
+running (0m59.0s), 31/31 VUs, 1648 complete and 0 interrupted iterations
+customers    [  98% ] 25 VUs  0m59.0s/1m0s
+dashboards   [  98% ] 5 VUs   0m59.0s/1m0s
+kitchen      [  98% ] 1 VUs   0m59.0s/1m0s
+
+running (1m00.0s), 31/31 VUs, 1676 complete and 0 interrupted iterations
+customers    [ 100% ] 25 VUs  1m00.0s/1m0s
+dashboards   [ 100% ] 5 VUs   1m00.0s/1m0s
+kitchen      [ 100% ] 1 VUs   1m00.0s/1m0s
+
+running (1m01.0s), 02/31 VUs, 1706 complete and 0 interrupted iterations
+customers  ↓ [ 100% ] 25 VUs  1m0s
+dashboards ✓ [ 100% ] 5 VUs   1m0s
+kitchen    ✓ [ 100% ] 1 VUs   1m0s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{name:GET /orders?status}
+    ✓ 'p(95)<250' p(95)=10.6ms
+
+    http_req_duration{name:GET /orders/stats}
+    ✓ 'p(95)<250' p(95)=10.79ms
+
+    http_req_duration{name:POST /orders (retry)}
+    ✓ 'p(95)<250' p(95)=2.55ms
+
+    http_req_duration{name:POST /orders}
+    ✓ 'p(95)<250' p(95)=7.94ms
+
+    http_req_duration{name:POST /orders/:id/:action}
+    ✓ 'p(95)<250' p(95)=6.09ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 8399    136.739636/s
+    checks_succeeded...: 100.00% 8399 out of 8399
+    checks_failed......: 0.00%   0 out of 8399
+
+    ✓ list orders (200)
+    ✓ order created (201)
+    ✓ dashboard poll (200)
+    ✓ transition (200)
+    ✓ retry replayed (200, same order)
+
+    CUSTOM
+    orders_created........................: 1497   24.371858/s
+    orders_replayed.......................: 66     1.074511/s
+    transitions_done......................: 5892   95.924507/s
+
+    HTTP
+    http_req_duration.....................: avg=3.3ms  min=418.2µs  med=2.66ms   p(90)=5.84ms p(95)=6.96ms  p(99)=11ms    max=27.29ms count=8410
+      { expected_response:true }..........: avg=3.3ms  min=418.2µs  med=2.66ms   p(90)=5.84ms p(95)=6.96ms  p(99)=11ms    max=27.29ms count=8410
+      { name:GET /orders?status }.........: avg=3.53ms min=622.2µs  med=2.41ms   p(90)=8.47ms p(95)=10.6ms  p(99)=15.48ms max=17.13ms count=844 
+      { name:GET /orders/stats }..........: avg=4.69ms min=999.87µs med=3.6ms    p(90)=9.14ms p(95)=10.79ms p(99)=14.22ms max=16.43ms count=100 
+      { name:POST /orders (retry) }.......: avg=1.51ms min=454.95µs med=1.44ms   p(90)=2.28ms p(95)=2.55ms  p(99)=3.35ms  max=3.59ms  count=66  
+      { name:POST /orders }...............: avg=4.25ms min=960µs    med=3.85ms   p(90)=6.69ms p(95)=7.94ms  p(99)=14.99ms max=25.35ms count=1497
+      { name:POST /orders/:id/:action }...: avg=3.03ms min=930.5µs  med=2.55ms   p(90)=5.16ms p(95)=6.09ms  p(99)=8.49ms  max=27.29ms count=5892
+    http_req_failed.......................: 0.00%  0 out of 8410
+    http_reqs.............................: 8410   136.918721/s
+
+    EXECUTION
+    iteration_duration....................: avg=1.09s  min=506.32ms med=994.26ms p(90)=1.46s  p(95)=3s      p(99)=3.01s   max=3.01s   count=1708
+    iterations............................: 1708   27.807036/s
+    vus...................................: 2      min=2         max=31
+    vus_max...............................: 31     min=31        max=31
+
+    NETWORK
+    data_received.........................: 22 MB  365 kB/s
+    data_sent.............................: 2.1 MB 35 kB/s
+
+
+
+
+running (1m01.4s), 00/31 VUs, 1708 complete and 0 interrupted iterations
+customers  ✓ [ 100% ] 25 VUs  1m0s
+dashboards ✓ [ 100% ] 5 VUs   1m0s
+kitchen    ✓ [ 100% ] 1 VUs   1m0s
+k6 exit code: 0 (0 = all thresholds met, 99 = a threshold was missed, other = script error)

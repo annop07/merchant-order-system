@@ -23,7 +23,8 @@ const (
 	                   status_reason, created_at, updated_at, completed_at`
 )
 
-// List returns a page of the merchant's orders, newest first.
+// List returns a page of the merchant's orders, newest first (or oldest first
+// for the kitchen board, where the order that has waited longest matters most).
 //
 // It uses keyset (cursor) pagination on (created_at, id) rather than OFFSET:
 // the cost of a page does not grow with how deep the client has scrolled, and
@@ -51,10 +52,20 @@ func (s *Service) List(ctx context.Context, merchantID string, p ListParams) (Pa
 			return Page{}, err
 		}
 		args = append(args, c.CreatedAt, c.ID)
-		sql += fmt.Sprintf(" AND (created_at, id) < ($%d, $%d)", len(args)-1, len(args))
+		op := "<"
+		if p.Oldest {
+			op = ">"
+		}
+		sql += fmt.Sprintf(" AND (created_at, id) %s ($%d, $%d)", op, len(args)-1, len(args))
 	}
 	args = append(args, p.Limit+1) // fetch one extra row to know whether another page exists
-	sql += " ORDER BY created_at DESC, id DESC LIMIT $" + strconv.Itoa(len(args))
+	// Both directions use the same (merchant_id, [status,] created_at DESC, id DESC)
+	// index: Postgres scans it backwards for oldest-first.
+	order := " ORDER BY created_at DESC, id DESC"
+	if p.Oldest {
+		order = " ORDER BY created_at ASC, id ASC"
+	}
+	sql += order + " LIMIT $" + strconv.Itoa(len(args))
 
 	rows, err := s.pool.Query(ctx, sql, args...)
 	if err != nil {

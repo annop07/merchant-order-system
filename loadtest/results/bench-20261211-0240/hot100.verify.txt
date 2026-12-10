@@ -1,0 +1,9 @@
+--- correctness checks: hot100
+inventory ledger (products | balanced | negative or oversold):
+1 | 1 | 0
+orders in DB by status:
+CREATED | 2000
+orders k6 saw created: 2000 · orders in DB: 2000 · MATCH
+outbox events (pending | published | dead) and delivery lag ms (p50 | p95 | p99 | max):
+0 | 2000 | 0
+255.1 | 479.3 | 499.4 | 503.7

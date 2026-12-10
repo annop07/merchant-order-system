@@ -6,7 +6,7 @@ double-restocked cancellations, no lost events.
 
 **Stack:** Go 1.26 · chi · pgx · PostgreSQL 17 · React 19 + TypeScript · TanStack Query · Tailwind CSS v4 ·
 Docker Compose · Testcontainers · Vitest · GitHub Actions
-(k6 load tests and performance tuning are the next milestone, see [Roadmap](#roadmap).)
+(Measured performance: [docs/testing/performance-report.md](docs/testing/performance-report.md).)
 
 ![Order board: live kitchen tickets grouped by status](docs/images/board.jpg)
 
@@ -27,6 +27,19 @@ The protections are layered on purpose: when I deleted the order-row lock to che
 tests, the concurrency test failed, *and* the conditional UPDATE plus CHECK constraint
 still stopped stock from being corrupted. Details are in
 [docs/testing/test-plan.md](docs/testing/test-plan.md#do-the-tests-actually-catch-bugs-mutation-check).
+
+## Performance (measured with k6, single laptop)
+
+| | Result |
+|---|---|
+| `POST /orders` at 100 new orders/s | p95 **3.6 ms**, 0 errors |
+| Highest clean step | **1,600 orders/s**, p95 3.4 ms, p99 11.6 ms, 0 errors |
+| Hot product: 6,000 attempts on 2,000 units | **exactly 2,000** created, 4,001 sold out |
+| Correctness after every run | 0 oversold units, ledger balanced, every order and event accounted for |
+| First bottleneck | the single outbox worker (~1,500 events/s); events delayed, never lost |
+
+Method, all tables, CPU breakdown, findings and limitations (same-machine load generator, short
+runs): [performance report](docs/testing/performance-report.md). Reproduce with `make loadtest`.
 
 ## Merchant dashboard
 
@@ -120,6 +133,7 @@ make worker-normal
 make test-unit          # state machine, validation, hashing (no Docker)
 make test-integration   # real Postgres via Testcontainers, with -race
 make test-frontend      # typecheck, lint, Vitest (money parsing, timers, API error mapping)
+make loadtest           # k6 benchmark set in Docker + post-run correctness checks (~8 min)
 ```
 
 ## Project structure
@@ -145,6 +159,7 @@ frontend/
   src/pages/             Board, Products, History, Events, Simulator, Login
   src/components/        Ticket, Layout, dialogs, toasts
   src/lib/               money/time formatting, status metadata
+loadtest/                k6 scripts (mixed, rate, hot, step), run.sh with SQL checks, report.mjs
 scripts/seed-demo.sh     demo data
 docs/
   requirements.md        problem, users, FR/NFR, business rules
@@ -178,7 +193,8 @@ docs/
 - [x] **Week 2:** Go backend, migrations, products, orders, inventory transactions, idempotency, outbox writes, concurrency tests, CI
 - [x] **Week 3:** React + TypeScript merchant dashboard, customer simulator with live reliability drills
 - [x] **Week 4:** outbox worker (`FOR UPDATE SKIP LOCKED`, per-order ordering, backoff with jitter, dead letters), idempotent consumer, crash/restart tests, Events page
-- [ ] **Week 5:** k6 load tests (p50/p95/p99 at 50–100 RPS), index benchmarks with `EXPLAIN ANALYZE`, demo video
+- [x] **Week 5 (part 1):** k6 load tests (mixed 10/25/50 VUs, 50/100 RPS, hot product, step test to 2,000/s) with post-run correctness checks; performance report; independent code review and fixes
+- [ ] **Week 5 (part 2):** optimization from the findings (outbox worker throughput, `EXPLAIN ANALYZE` on 200k orders), deployment, demo video
 
 ## Known limitations
 
@@ -187,4 +203,4 @@ docs/
 - The dashboard polls every 3 s rather than receiving pushes (WebSockets/SSE are an optional extra).
 - The dashboard token lives in `sessionStorage`, which is acceptable for a demo but not for production auth.
 - Single API token per merchant; no staff accounts yet (ADR-008).
-- Performance has **not** been measured yet. No latency numbers are claimed until the week-5 k6 runs.
+- Load tests ran with the load generator on the same machine as the system, so absolute numbers are a lower bound (see the report's limitations).

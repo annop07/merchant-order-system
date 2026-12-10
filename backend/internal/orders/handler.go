@@ -58,6 +58,14 @@ func (h *Handler) create(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	p := ListParams{Status: Status(q.Get("status")), Cursor: q.Get("cursor")}
+	switch q.Get("sort") {
+	case "", "newest":
+	case "oldest":
+		p.Oldest = true
+	default:
+		httpx.WriteError(w, r, apperr.Validation{"sort": "must be newest or oldest"}.Err())
+		return
+	}
 	if raw := q.Get("limit"); raw != "" {
 		n, err := strconv.Atoi(raw)
 		if err != nil {

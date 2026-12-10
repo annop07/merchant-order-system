@@ -1,0 +1,6 @@
+run: exp-poll50ms
+date: 2026-12-10T19:47:40Z
+host: Apple M2, 8 cores, 16 GB RAM
+docker: 8 CPUs, 8321798144 bytes for the Docker VM
+git: a8d9f2c (+ uncommitted changes)
+db rows before: 16828 orders, 38996 outbox events

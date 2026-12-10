@@ -116,9 +116,10 @@ export const api = {
     ).body.data,
 
   // Orders (merchant)
-  listOrders: async (params: { status?: OrderStatus; limit?: number; cursor?: string }) => {
+  listOrders: async (params: { status?: OrderStatus; limit?: number; cursor?: string; sort?: 'newest' | 'oldest' }) => {
     const q = new URLSearchParams()
     if (params.status) q.set('status', params.status)
+    if (params.sort) q.set('sort', params.sort)
     if (params.limit) q.set('limit', String(params.limit))
     if (params.cursor) q.set('cursor', params.cursor)
     return (await request<OrderPage>(`/api/v1/orders?${q}`)).body

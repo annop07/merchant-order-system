@@ -1,0 +1,280 @@
+{
+    "root_group": {
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "order: 201 created or 409 sold out": {
+                "name": "order: 201 created or 409 sold out",
+                "path": "::order: 201 created or 409 sold out",
+                "id": "d4c75f72799413f9fe9d59bb1fe800fe",
+                "passes": 36001,
+                "fails": 0
+            },
+            "retry is idempotent": {
+                "path": "::retry is idempotent",
+                "id": "66c766f59f6019a3294bfe5262fc1ae9",
+                "passes": 3554,
+                "fails": 0,
+                "name": "retry is idempotent"
+            }
+        },
+        "name": "",
+        "path": ""
+    },
+    "metrics": {
+        "http_req_duration{expected_response:true}": {
+            "min": 0.310916,
+            "med": 0.8105625000000001,
+            "p(90)": 1.1241875000000001,
+            "p(95)": 1.4504057499999998,
+            "p(99)": 4.90285385,
+            "max": 31.962333,
+            "count": 39606,
+            "avg": 0.9808514616472249
+        },
+        "vus_max": {
+            "value": 200,
+            "min": 200,
+            "max": 200
+        },
+        "http_req_duration{name:POST /orders,status:201}": {
+            "max": 31.962333,
+            "count": 36001,
+            "avg": 1.028113463348243,
+            "min": 0.613708,
+            "med": 0.83375,
+            "p(90)": 1.145792,
+            "p(95)": 1.51275,
+            "p(99)": 5.207375,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "http_req_blocked": {
+            "max": 16.705,
+            "count": 39606,
+            "avg": 0.006509452810180398,
+            "min": 0.000541,
+            "med": 0.001166,
+            "p(90)": 0.001625,
+            "p(95)": 0.001916,
+            "p(99)": 0.006083
+        },
+        "http_req_sending": {
+            "p(95)": 0.012833,
+            "p(99)": 0.032625,
+            "max": 3.899917,
+            "count": 39606,
+            "avg": 0.007106570241882371,
+            "min": 0.00175,
+            "med": 0.006833,
+            "p(90)": 0.009584
+        },
+        "orders_replayed": {
+            "count": 3554,
+            "rate": 118.34968802821435
+        },
+        "http_req_duration{name:POST /orders,status:409}": {
+            "count": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "orders_created": {
+            "count": 36001,
+            "rate": 1198.8483732987463
+        },
+        "checks": {
+            "passes": 39555,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.999": false
+            },
+            "value": 1
+        },
+        "http_req_duration": {
+            "p(95)": 1.4504057499999998,
+            "p(99)": 4.90285385,
+            "max": 31.962333,
+            "count": 39606,
+            "avg": 0.9808514616472249,
+            "min": 0.310916,
+            "med": 0.8105625000000001,
+            "p(90)": 1.1241875000000001
+        },
+        "http_req_receiving": {
+            "p(90)": 0.034208,
+            "p(95)": 0.05440649999999993,
+            "p(99)": 0.08545689999999997,
+            "max": 1.153083,
+            "count": 39606,
+            "avg": 0.017382225395142198,
+            "min": 0.003583,
+            "med": 0.011834
+        },
+        "http_req_duration{name:POST /orders (retry)}": {
+            "p(90)": 0.6551788,
+            "p(95)": 0.7839189499999998,
+            "p(99)": 1.5076767599999998,
+            "max": 4.69625,
+            "count": 3554,
+            "avg": 0.509226712999437,
+            "min": 0.310916,
+            "med": 0.4591245,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "http_req_connecting": {
+            "p(99)": 0,
+            "max": 16.686125,
+            "count": 39606,
+            "avg": 0.0050730214108973375,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "iteration_duration": {
+            "p(90)": 1.434334,
+            "p(95)": 1.770458,
+            "p(99)": 5.731625,
+            "max": 33.600834,
+            "count": 36001,
+            "avg": 1.140293763645453,
+            "min": 0.650042,
+            "med": 0.910209
+        },
+        "dropped_iterations": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count<1": false
+            }
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 39606,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "iterations": {
+            "count": 36001,
+            "rate": 1198.8483732987463
+        },
+        "http_reqs": {
+            "count": 39606,
+            "rate": 1318.8963826802074
+        },
+        "http_req_duration{name:POST /orders}": {
+            "p(99)": 5.207375,
+            "max": 31.962333,
+            "count": 36001,
+            "avg": 1.028113463348243,
+            "min": 0.613708,
+            "med": 0.83375,
+            "p(90)": 1.145792,
+            "p(95)": 1.51275,
+            "thresholds": {
+                "p(95)<250": false
+            }
+        },
+        "data_received": {
+            "count": 25886427,
+            "rate": 862028.857516923
+        },
+        "http_req_tls_handshaking": {
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 0,
+            "max": 0,
+            "count": 39606
+        },
+        "http_req_waiting": {
+            "min": 0.3005,
+            "med": 0.7864795,
+            "p(90)": 1.0991875,
+            "p(95)": 1.420563,
+            "p(99)": 4.85949585,
+            "max": 31.947875,
+            "count": 39606,
+            "avg": 0.9563626660102073
+        },
+        "data_sent": {
+            "count": 14729543,
+            "rate": 490499.9490287474
+        },
+        "vus": {
+            "min": 0,
+            "max": 3,
+            "value": 1
+        }
+    },
+    "setup_data": {
+        "merchantId": "00000000-0000-0000-0000-000000000001",
+        "products": [
+            "c0dbe313-2044-4d99-bc1a-414ede630593",
+            "5cb8a18b-317e-4d63-853c-fa012c04e28f",
+            "859b4906-e250-47f8-aa61-45ee2ffc037b",
+            "0ee0a45e-d856-455b-bf70-d10b57a9ad98",
+            "4a516063-ffe4-40bd-a9c7-7149c119fc18",
+            "775051a6-948c-4afe-b4b6-81d259d18424",
+            "41065601-9ead-4d49-a8f8-4abadd153847",
+            "beec769a-c60a-4048-9ac2-7847510b77c2",
+            "64c8925f-0a75-4622-a02f-e1362fcb7b09",
+            "498b815f-244e-4520-8a99-7005913fafb9",
+            "23be27e9-f2db-4aa7-a634-d3b19ec4eac8",
+            "8d1a3fce-7ba6-4cc8-a242-673f73c6ff13",
+            "69036158-ffb3-4ed3-b0d5-c66d1d3fa06e",
+            "96f45282-d5d2-405e-b897-27351cb6fc32",
+            "685d91c1-8fb0-44b3-9a63-1293ab7f00af",
+            "4d7a3ebf-1b09-4aa2-9396-456499990ffb",
+            "bbdde48e-12d0-4f0f-8dff-304a76453b0f",
+            "bb01e9cf-2a44-44e8-944a-61f2d83afbbe",
+            "f2949a18-7f2d-4a06-89d7-80bbd74e94d4",
+            "c8f7cbdf-eca4-4be4-af7b-bc68d5307bbe",
+            "f416fc95-6d8f-4938-af74-a5e0afe5121e",
+            "0ff18f85-142f-4b4b-9ccd-e020d6f0389d",
+            "8289708b-0a33-40c1-83bf-473ce261f076",
+            "9dbf39ba-ef3f-43c5-ba7a-835a5fe3bcf7",
+            "b654f2ee-251f-449d-b18c-aa7af816cbeb",
+            "fe896e5f-4d5a-40b8-90ca-74a0557ebe6d",
+            "13c5535b-2e4d-4a96-8f75-855722334747",
+            "fd5205ad-709a-4769-9aff-ccb622fb6c04",
+            "ca657b62-7119-4756-9ded-d0cbbed61d2e",
+            "061f2c43-71f4-4235-b7db-30c50c47ae65",
+            "3640604c-c36d-4304-a34b-69c0c6539557",
+            "969bca3a-3ed7-4401-a53a-fd80c1756f30",
+            "292241c3-a657-4c5b-a4f3-2243aed877d7",
+            "05b01eb5-8db4-4ff1-be7a-714de39e3168",
+            "a962f8e4-cd35-4fe6-b425-f3be248c3907",
+            "d6dbfbd7-974f-4c28-be65-84cf935af19a",
+            "43ed63d3-df74-49b7-bc8c-9721051ef53b",
+            "24d7e0a0-421a-4a02-92f5-5a567aa2f270",
+            "f12c91fc-daec-4c96-a0d9-3f6ff37634aa",
+            "02ea1aea-8811-4421-bc14-ea7aeb119a15",
+            "2b510a40-fe4e-4eb6-8c84-75bbe4e29433",
+            "e193d6bf-1fb7-46b6-b14f-75004ad34778",
+            "f6785195-d7de-4c21-a546-7a9eb83c7cb4",
+            "2464f917-0eb1-4c7a-82cd-505233b68248",
+            "fb3c592c-aca6-48a6-b563-ae8293ac86e9",
+            "fd1b1ca3-a6dc-422c-87a1-b8af0d2c7a4a",
+            "5cd56afa-d0fe-417f-946f-4e42dd64315d",
+            "48b39082-27aa-4d30-8e1f-059bcb9f33ff",
+            "0c5449c1-fda1-4e91-bc2f-97bf7b464c8a",
+            "8b308359-9f47-4fa4-b5a8-ae87ef26b332"
+        ]
+    }
+}

@@ -1,4 +1,4 @@
-.PHONY: up down logs fmt lint test test-unit test-integration run-local dashboard seed test-frontend worker-logs flaky worker-normal kill-worker
+.PHONY: up down logs fmt lint test test-unit test-integration run-local dashboard seed test-frontend worker-logs flaky worker-normal kill-worker loadtest loadtest-quick
 
 up: ## Start Postgres and the API
 	docker compose up --build -d
@@ -47,3 +47,9 @@ worker-normal: ## Demo: healthy notification service again
 
 kill-worker: ## Demo: hard-kill the worker; events wait safely in the outbox
 	docker compose kill -s SIGKILL worker
+
+loadtest: ## k6 benchmark set (~8 min): mixed 10/25/50 VUs, 50/100 RPS, hot product; needs `make up`
+	RUN=bench-$$(date +%Y%m%d-%H%M) ./loadtest/run.sh all
+
+loadtest-quick: ## 15-second version of one mixed run, for a quick sanity check
+	DURATION=15s ./loadtest/run.sh mixed 10

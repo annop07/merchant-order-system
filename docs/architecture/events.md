@@ -71,7 +71,8 @@ stateDiagram-v2
 | No event lost after the order change commits | Same transaction (outbox) |
 | No event lost if the worker crashes | Claim + outcome in one transaction; crash → rollback → event due again |
 | No two workers deliver the same event at once | `FOR UPDATE SKIP LOCKED` |
-| Events of one order arrive in order | Claim requires no earlier pending event for the same `aggregate_id` |
+| Events of one order arrive in order (except a re-queued dead letter) | Claim requires no earlier pending event for the same `aggregate_id`; a dead letter unblocks later events |
+| A re-queued old event never overrides newer news | Consumer marks events older than one it already delivered as `superseded` and does not send them |
 | Duplicate deliveries have no duplicate effect | Consumer keys its side effect on the event ID |
 | Repeatedly failing events are visible, not dropped | Dead letter (`failed_at`), dashboard + re-queue |
 
@@ -84,7 +85,7 @@ transaction); global ordering across different orders.
 |---|---|---|
 | `WORKER_BATCH_SIZE` | 50 | Events per claim transaction |
 | `WORKER_POLL_INTERVAL` | 500ms | Wait after an empty batch |
-| `WORKER_MAX_ATTEMPTS` | 8 | Dead-letter after this many failures |
+| `WORKER_MAX_ATTEMPTS` | 8 | Dead-letter after this many failures (≈64–127 s of retrying with the default backoff) |
 | `WORKER_BACKOFF_BASE` / `WORKER_BACKOFF_MAX` | 1s / 5m | Exponential backoff range |
 | `WORKER_PUBLISH_TIMEOUT` | 5s | Per-event delivery timeout |
 | `SINK_FAILURE_RATE` | 0 | **Demo only:** share of deliveries the mock service fails |

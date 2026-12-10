@@ -8,3 +8,6 @@ dist/
 .idea/
 .vscode/
 .claude/
+# Ad-hoc load test output; benchmark runs used in the report (bench-*) are kept.
+loadtest/results/*
+!loadtest/results/bench-*/

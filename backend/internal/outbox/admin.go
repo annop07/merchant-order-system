@@ -9,13 +9,13 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/your-username/merchant-order-system/internal/auth"
 	"github.com/your-username/merchant-order-system/internal/platform/apperr"
 	"github.com/your-username/merchant-order-system/internal/platform/httpx"
+	"github.com/your-username/merchant-order-system/internal/platform/validate"
 )
 
 // Every outbox event so far belongs to an order, so merchant scoping is a join
@@ -154,7 +154,8 @@ func (a *Admin) List(ctx context.Context, merchantID, state string, limit int) (
 // Requeue gives a dead-lettered event a fresh set of attempts, e.g. after the
 // downstream outage was fixed. Only dead-lettered events can be re-queued.
 func (a *Admin) Requeue(ctx context.Context, merchantID, eventID string) error {
-	if _, err := uuid.Parse(eventID); err != nil {
+	eventID, ok := validate.UUID(eventID)
+	if !ok {
 		return apperr.New(apperr.KindNotFound, "EVENT_NOT_FOUND", "Event not found.")
 	}
 	tag, err := a.pool.Exec(ctx, `

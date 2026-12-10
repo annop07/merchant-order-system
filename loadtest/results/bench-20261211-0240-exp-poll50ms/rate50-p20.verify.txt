@@ -1,0 +1,9 @@
+--- correctness checks: rate50-p20
+inventory ledger (products | balanced | negative or oversold):
+20 | 20 | 0
+orders in DB by status:
+CREATED | 1501
+orders k6 saw created: 1501 · orders in DB: 1501 · MATCH
+outbox events (pending | published | dead) and delivery lag ms (p50 | p95 | p99 | max):
+0 | 1501 | 0
+27.5 | 52.9 | 56.0 | 58.7

@@ -9,9 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"unicode/utf8"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -19,6 +17,7 @@ import (
 	"github.com/your-username/merchant-order-system/internal/inventory"
 	"github.com/your-username/merchant-order-system/internal/platform/apperr"
 	"github.com/your-username/merchant-order-system/internal/platform/database"
+	"github.com/your-username/merchant-order-system/internal/platform/validate"
 )
 
 const (
@@ -166,12 +165,13 @@ func insertItems(ctx context.Context, tx pgx.Tx, orderID string, lines []invento
 // status and is validated against it. That is what makes "cancel twice"
 // release stock exactly once.
 func (s *Service) Transition(ctx context.Context, merchantID, orderID string, action Action, reason string) (Order, error) {
-	if _, err := uuid.Parse(orderID); err != nil {
+	orderID, ok := validate.UUID(orderID)
+	if !ok {
 		return Order{}, errOrderNotFound
 	}
 	reason = strings.TrimSpace(reason)
-	if utf8.RuneCountInString(reason) > 500 {
-		return Order{}, apperr.Validation{"reason": "must be at most 500 characters"}.Err()
+	if !validate.TextBetween(reason, 0, 500) {
+		return Order{}, apperr.Validation{"reason": "must be at most 500 characters of valid text"}.Err()
 	}
 	if action != ActionReject && action != ActionCancel {
 		reason = "" // only rejections and cancellations carry a reason
@@ -246,7 +246,8 @@ func (s *Service) Transition(ctx context.Context, merchantID, orderID string, ac
 
 // Get returns one order of the merchant.
 func (s *Service) Get(ctx context.Context, merchantID, orderID string) (Order, error) {
-	if _, err := uuid.Parse(orderID); err != nil {
+	orderID, ok := validate.UUID(orderID)
+	if !ok {
 		return Order{}, errOrderNotFound
 	}
 	return getOrder(ctx, s.pool, merchantID, orderID)
@@ -275,17 +276,20 @@ func validateCreate(in *CreateInput) ([]inventory.Line, error) {
 	in.Note = strings.TrimSpace(in.Note)
 
 	v := apperr.Validation{}
-	if len(in.IdempotencyKey) > 255 {
-		v.Add("Idempotency-Key", "must be at most 255 characters")
+	if len(in.IdempotencyKey) > 255 || !validate.Text(in.IdempotencyKey) {
+		v.Add("Idempotency-Key", "must be at most 255 bytes of valid text")
 	}
-	if _, err := uuid.Parse(in.MerchantID); err != nil {
+	// Canonical form from here on: every later step (merging, lock order, hash, SQL) sees one spelling.
+	if id, ok := validate.UUID(in.MerchantID); ok {
+		in.MerchantID = id
+	} else {
 		v.Add("merchant_id", "must be a UUID")
 	}
-	if n := utf8.RuneCountInString(in.CustomerName); n < 1 || n > 100 {
-		v.Add("customer_name", "must be 1-100 characters")
+	if !validate.TextBetween(in.CustomerName, 1, 100) {
+		v.Add("customer_name", "must be 1-100 characters of valid text")
 	}
-	if utf8.RuneCountInString(in.Note) > 500 {
-		v.Add("note", "must be at most 500 characters")
+	if !validate.TextBetween(in.Note, 0, 500) {
+		v.Add("note", "must be at most 500 characters of valid text")
 	}
 	if n := len(in.Items); n < 1 || n > maxItemsPerOrder {
 		v.Add("items", fmt.Sprintf("must contain 1-%d items", maxItemsPerOrder))
@@ -293,14 +297,15 @@ func validateCreate(in *CreateInput) ([]inventory.Line, error) {
 
 	lines := make([]inventory.Line, 0, len(in.Items))
 	for i, it := range in.Items {
-		if _, err := uuid.Parse(it.ProductID); err != nil {
+		productID, ok := validate.UUID(it.ProductID)
+		if !ok {
 			v.Add(fmt.Sprintf("items[%d].product_id", i), "must be a UUID")
 		}
 		if it.Quantity < 1 || it.Quantity > maxQuantityPerItem {
 			v.Add(fmt.Sprintf("items[%d].quantity", i), fmt.Sprintf("must be between 1 and %d", maxQuantityPerItem))
 		}
-		// Normalize the UUID spelling so "ABC..." and "abc..." count as the same product.
-		lines = append(lines, inventory.Line{ProductID: strings.ToLower(it.ProductID), Quantity: it.Quantity})
+		// Canonical IDs: "{ABC…}", "abc…" and "ABC…" must merge into one line and lock in one order.
+		lines = append(lines, inventory.Line{ProductID: productID, Quantity: it.Quantity})
 	}
 	if err := v.Err(); err != nil {
 		return nil, err
@@ -323,7 +328,7 @@ func requestHash(in CreateInput, lines []inventory.Line) []byte {
 		CustomerName string           `json:"customer_name"`
 		Note         string           `json:"note"`
 		Lines        []inventory.Line `json:"lines"`
-	}{strings.ToLower(in.MerchantID), in.CustomerName, in.Note, lines})
+	}{in.MerchantID, in.CustomerName, in.Note, lines}) // MerchantID is canonical after validateCreate
 	sum := sha256.Sum256(canonical)
 	return sum[:]
 }

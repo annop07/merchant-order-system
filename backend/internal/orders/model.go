@@ -51,6 +51,7 @@ type TransitionInput struct {
 // ListParams filters and paginates order history.
 type ListParams struct {
 	Status Status // empty = all
+	Oldest bool   // oldest first (the kitchen board); default newest first (history)
 	Limit  int
 	Cursor string // opaque, from a previous page's NextCursor
 }

@@ -177,6 +177,14 @@ func TestWorker_DeadLettersAndKeepsPerOrderOrdering(t *testing.T) {
 	if n := count(t, "SELECT count(*) FROM outbox_events WHERE published_at IS NOT NULL"); n != 2 {
 		t.Errorf("published = %d, want 2 after requeue", n)
 	}
+	// The re-queued order.created arrived after order.accepted: the consumer must
+	// record it but not show the customer stale news.
+	if n := count(t, "SELECT count(*) FROM notification_logs WHERE event_type = 'order.created' AND superseded"); n != 1 {
+		t.Errorf("stale re-queued event not marked superseded")
+	}
+	if n := count(t, "SELECT count(*) FROM notification_logs WHERE event_type = 'order.accepted' AND NOT superseded"); n != 1 {
+		t.Errorf("the newer event should stay the customer's latest notification")
+	}
 }
 
 func TestWorker_PermanentErrorIsDeadLetteredImmediately(t *testing.T) {

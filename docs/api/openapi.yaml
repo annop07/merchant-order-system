@@ -78,7 +78,7 @@ paths:
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
     get:
       tags: [Orders (merchant)]
-      summary: Order history (newest first, cursor pagination)
+      summary: Order list with cursor pagination (newest or oldest first)
       security: [{ merchantToken: [] }]
       parameters:
         - name: status
@@ -87,6 +87,10 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: sort
+          in: query
+          description: '`newest` (history) or `oldest` (kitchen board: longest-waiting first). Keep the same value when following `next_cursor`.'
+          schema: { type: string, enum: [newest, oldest], default: newest }
         - name: cursor
           in: query
           description: Opaque value from the previous page's `next_cursor`.

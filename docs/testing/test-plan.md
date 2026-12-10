@@ -106,7 +106,33 @@ Worker with `SINK_FAILURE_RATE=0.5`, `WORKER_MAX_ATTEMPTS=3`, `WORKER_BACKOFF_BA
 script run: retries visible in logs with jittered delays (~200–260 ms for the first retry),
 5 events dead-lettered, then re-queued one from the dashboard's Events page.
 
+## Independent code review and fixes (week 5)
+
+A separate reviewer read the code for defects, without running it and without the author's reasoning to
+anchor on. It found no high-severity defect. Each finding was checked against the code, then fixed
+with a regression test:
+
+| Finding | Fix | Regression test |
+|---|---|---|
+| UUIDs only lower-cased, not canonicalized: `{uuid}` / no-hyphen / `urn:uuid:` spellings bypassed line merging and the per-product limit, broke the request hash, and could **deadlock** (lock order came from raw strings) | `validate.UUID` returns the canonical form everywhere (orders, products, outbox admin) | `TestConcurrentOrders_MixedUUIDSpellings_NoDeadlock`, `TestValidateCreate_CanonicalizesUUIDSpellings`, `…SplitSpellingsCannotBypassQuantityLimit`. **Mutation check:** with the old code Postgres reported `deadlock detected` in 3/3 runs (only 6–28 of 60 orders succeeded) |
+| NUL bytes / invalid UTF-8 passed validation, then Postgres returned an error → 500 | `validate.Text` rejects them → 400 | `TestValidateCreate_RejectsUnstorableText`, API test |
+| Product name, SKU and adjustment reason limits counted **bytes**: Thai names were capped near 66 characters | Count characters (`validate.Len`) | API test: 150-character Thai name → 201 |
+| Board loaded the **newest** 100 orders per column, so the longest-waiting ones disappeared | `GET /orders?sort=oldest`; board uses it and takes totals from `/orders/stats`, with "+N not shown" | API pagination test (oldest-first ascending across pages) |
+| Re-queued dead letter could reach the customer after newer events ("received" after "cancelled"); docs over-claimed ordering | Consumer marks events older than one already delivered as `superseded` and does not send them; docs qualified (migration 0003) | Dead-letter test: re-queued `order.created` is superseded |
+| ADR-009 said retries last "≈4 minutes"; the defaults give 64–127 s | Corrected | – |
+
+Not fixed here, left as a deliberate exercise: public order endpoint has no rate limit,
+`CREATED` orders never expire (stock can be tied up), and `INSUFFICIENT_INVENTORY` exposes the
+exact available count to anonymous callers.
+
+## Load testing (week 5)
+
+See [performance-report.md](performance-report.md). Every k6 run is followed by SQL checks in
+`loadtest/run.sh`; across 13 runs (up to ~60,000 orders in 30 s) all showed 0 oversold units, a
+balanced ledger, k6's created count equal to DB rows, and every outbox event delivered.
+
 ## Still to do
 
-- Week 5: k6 at 10/25/50 VUs and 50–100 RPS, recording p50/p95/p99 and error rate;
-  `EXPLAIN ANALYZE` of order history with and without the status index.
+- `EXPLAIN ANALYZE` of order history and stats on the ~200k-order dataset, with and without indexes.
+- Outbox worker throughput improvements, measured against the step test.
+- Automated browser tests (Playwright).

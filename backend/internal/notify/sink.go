@@ -3,7 +3,8 @@
 //
 // It behaves like a real consumer of an at-least-once stream: it records which
 // event IDs it has already handled and turns repeats into no-ops, so a
-// redelivered event never sends the customer a second message.
+// redelivered event never sends the customer a second message, and it does not
+// send an event that is older than one it already sent for the same order.
 //
 // For failure testing it can be told to fail a fraction of deliveries and to
 // be slow, simulating an unreliable network dependency.
@@ -66,9 +67,17 @@ func (s *Sink) Publish(ctx context.Context, e outbox.Event) error {
 
 	// The INSERT is the side effect ("send the message"). The primary key on
 	// event_id is the idempotency check: a repeat only increments a counter.
+	//
+	// Staleness check: the worker keeps each order's events in order, except
+	// when a dead-lettered event is re-queued after later events were already
+	// delivered. Telling a customer "we received your order" after "your order
+	// was cancelled" would be wrong, so an event older than one already
+	// delivered for the same order is recorded as superseded and not sent.
 	_, err := s.pool.Exec(ctx, `
-		INSERT INTO notification_logs (event_id, event_sequence_no, aggregate_id, event_type, message)
-		VALUES ($1, $2, $3, $4, $5)
+		INSERT INTO notification_logs (event_id, event_sequence_no, aggregate_id, event_type, message, superseded)
+		VALUES ($1, $2, $3, $4, $5,
+		        EXISTS (SELECT 1 FROM notification_logs
+		                 WHERE aggregate_id = $3 AND event_sequence_no > $2 AND NOT superseded))
 		ON CONFLICT (event_id) DO UPDATE
 		   SET duplicate_deliveries = notification_logs.duplicate_deliveries + 1`,
 		e.ID, e.SequenceNo, e.AggregateID, e.Type, message(e))

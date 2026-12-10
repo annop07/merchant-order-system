@@ -189,3 +189,33 @@ func TestConcurrentAdjustmentsAndOrders_KeepInvariant(t *testing.T) {
 		t.Errorf("on_hand %d != 50 - %d successful adjustments", onHand, adjustments)
 	}
 }
+
+// Regression for a deadlock found in review: lock order came from sorting the
+// raw ID strings, and "{uuid}" sorts after every hex digit. Half of these
+// orders list [A, "{B}"] and half [B, A]; without canonical IDs the two halves
+// lock the two rows in opposite orders and Postgres aborts one with a deadlock.
+func TestConcurrentOrders_MixedUUIDSpellings_NoDeadlock(t *testing.T) {
+	resetDB(t)
+	a := createProduct(t, 1000, 100)
+	b := createProduct(t, 1000, 100)
+	if a.ID < b.ID { // make B the lower ID so canonical order is B, A
+		a, b = b, a
+	}
+	const n = 60
+
+	var mu sync.Mutex
+	results := map[string]int{}
+	runConcurrently(n, func(i int) {
+		lines := []inventory.Line{{ProductID: a.ID, Quantity: 1}, {ProductID: "{" + b.ID + "}", Quantity: 1}}
+		if i%2 == 1 {
+			lines = []inventory.Line{{ProductID: b.ID, Quantity: 1}, {ProductID: a.ID, Quantity: 1}}
+		}
+		_, _, err := orderSvc.Create(context.Background(), orderInput(fmt.Sprintf("spell-%d", i), lines...))
+		mu.Lock()
+		results[errCode(err)]++
+		mu.Unlock()
+	})
+	if results["OK"] != n {
+		t.Fatalf("results = %v, want all %d OK", results, n)
+	}
+}

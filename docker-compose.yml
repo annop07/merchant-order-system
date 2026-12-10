@@ -38,10 +38,25 @@ services:
       SINK_DELAY: ${SINK_DELAY:-0s}
       WORKER_BACKOFF_BASE: ${WORKER_BACKOFF_BASE:-1s}
       WORKER_MAX_ATTEMPTS: ${WORKER_MAX_ATTEMPTS:-8}
+      WORKER_POLL_INTERVAL: ${WORKER_POLL_INTERVAL:-500ms}
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+
+  # Load testing (not started by `make up`): loadtest/run.sh uses this service.
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["loadtest"]
+    working_dir: /scripts
+    volumes:
+      - ./loadtest:/scripts:ro
+      - ./loadtest/results:/results
+    environment:
+      BASE_URL: http://api:8080
+      TOKEN: ${DEV_MERCHANT_TOKEN:-dev-merchant-token}
+    depends_on:
+      - api
 
 volumes:
   pgdata:

@@ -1,0 +1,9 @@
+--- correctness checks: step1600
+inventory ledger (products | balanced | negative or oversold):
+50 | 50 | 0
+orders in DB by status:
+CREATED | 48001
+orders k6 saw created: 48001 · orders in DB: 48001 · MATCH
+outbox events (pending | published | dead) and delivery lag ms (p50 | p95 | p99 | max):
+0 | 48001 | 0
+15984.3 | 26245.5 | 27167.9 | 27327.0

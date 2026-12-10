@@ -1,0 +1,177 @@
+ Container new-project-postgres-1 Running 
+ Container new-project-api-1 Running 
+ Container new-project-postgres-1 Waiting 
+ Container new-project-postgres-1 Healthy 
+ Container new-project-k6-run-fdce1e713b61 Creating 
+ Container new-project-k6-run-fdce1e713b61 Created 
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/rate.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1000 max VUs, 1m0s max duration (incl. graceful stop):
+              * orders: 1200.00 iterations/s for 30s (maxVUs: 200-1000, gracefulStop: 30s)
+
+
+running (0m01.0s), 0003/0200 VUs, 1130 complete and 0 interrupted iterations
+orders   [   3% ] 0003/0200 VUs  00.9s/30s  1200.00 iters/s
+
+running (0m02.0s), 0001/0200 VUs, 2332 complete and 0 interrupted iterations
+orders   [   6% ] 0001/0200 VUs  01.9s/30s  1200.00 iters/s
+
+running (0m03.0s), 0002/0200 VUs, 3531 complete and 0 interrupted iterations
+orders   [  10% ] 0002/0200 VUs  02.9s/30s  1200.00 iters/s
+
+running (0m04.0s), 0002/0200 VUs, 4731 complete and 0 interrupted iterations
+orders   [  13% ] 0002/0200 VUs  03.9s/30s  1200.00 iters/s
+
+running (0m05.0s), 0002/0200 VUs, 5931 complete and 0 interrupted iterations
+orders   [  16% ] 0002/0200 VUs  04.9s/30s  1200.00 iters/s
+
+running (0m06.0s), 0001/0200 VUs, 7132 complete and 0 interrupted iterations
+orders   [  20% ] 0001/0200 VUs  05.9s/30s  1200.00 iters/s
+
+running (0m07.0s), 0001/0200 VUs, 8332 complete and 0 interrupted iterations
+orders   [  23% ] 0001/0200 VUs  06.9s/30s  1200.00 iters/s
+
+running (0m08.0s), 0001/0200 VUs, 9532 complete and 0 interrupted iterations
+orders   [  26% ] 0001/0200 VUs  07.9s/30s  1200.00 iters/s
+
+running (0m09.0s), 0001/0200 VUs, 10732 complete and 0 interrupted iterations
+orders   [  30% ] 0001/0200 VUs  08.9s/30s  1200.00 iters/s
+
+running (0m10.0s), 0002/0200 VUs, 11932 complete and 0 interrupted iterations
+orders   [  33% ] 0002/0200 VUs  09.9s/30s  1200.00 iters/s
+
+running (0m11.0s), 0001/0200 VUs, 13133 complete and 0 interrupted iterations
+orders   [  36% ] 0001/0200 VUs  10.9s/30s  1200.00 iters/s
+
+running (0m12.0s), 0001/0200 VUs, 14333 complete and 0 interrupted iterations
+orders   [  40% ] 0001/0200 VUs  11.9s/30s  1200.00 iters/s
+
+running (0m13.0s), 0003/0200 VUs, 15531 complete and 0 interrupted iterations
+orders   [  43% ] 0003/0200 VUs  12.9s/30s  1200.00 iters/s
+
+running (0m14.0s), 0001/0200 VUs, 16733 complete and 0 interrupted iterations
+orders   [  46% ] 0001/0200 VUs  13.9s/30s  1200.00 iters/s
+
+running (0m15.0s), 0000/0200 VUs, 17933 complete and 0 interrupted iterations
+orders   [  50% ] 0000/0200 VUs  14.9s/30s  1200.00 iters/s
+
+running (0m16.0s), 0001/0200 VUs, 19133 complete and 0 interrupted iterations
+orders   [  53% ] 0001/0200 VUs  15.9s/30s  1200.00 iters/s
+
+running (0m17.0s), 0002/0200 VUs, 20332 complete and 0 interrupted iterations
+orders   [  56% ] 0002/0200 VUs  16.9s/30s  1200.00 iters/s
+
+running (0m18.0s), 0002/0200 VUs, 21532 complete and 0 interrupted iterations
+orders   [  60% ] 0002/0200 VUs  17.9s/30s  1200.00 iters/s
+
+running (0m19.0s), 0001/0200 VUs, 22732 complete and 0 interrupted iterations
+orders   [  63% ] 0001/0200 VUs  18.9s/30s  1200.00 iters/s
+
+running (0m20.0s), 0001/0200 VUs, 23933 complete and 0 interrupted iterations
+orders   [  66% ] 0001/0200 VUs  19.9s/30s  1200.00 iters/s
+
+running (0m21.0s), 0002/0200 VUs, 25131 complete and 0 interrupted iterations
+orders   [  70% ] 0002/0200 VUs  20.9s/30s  1200.00 iters/s
+
+running (0m22.0s), 0001/0200 VUs, 26332 complete and 0 interrupted iterations
+orders   [  73% ] 0001/0200 VUs  21.9s/30s  1200.00 iters/s
+
+running (0m23.0s), 0001/0200 VUs, 27532 complete and 0 interrupted iterations
+orders   [  76% ] 0001/0200 VUs  22.9s/30s  1200.00 iters/s
+
+running (0m24.0s), 0001/0200 VUs, 28732 complete and 0 interrupted iterations
+orders   [  80% ] 0001/0200 VUs  23.9s/30s  1200.00 iters/s
+
+running (0m25.0s), 0001/0200 VUs, 29933 complete and 0 interrupted iterations
+orders   [  83% ] 0001/0200 VUs  24.9s/30s  1200.00 iters/s
+
+running (0m26.0s), 0001/0200 VUs, 31133 complete and 0 interrupted iterations
+orders   [  86% ] 0001/0200 VUs  25.9s/30s  1200.00 iters/s
+
+running (0m27.0s), 0002/0200 VUs, 32331 complete and 0 interrupted iterations
+orders   [  90% ] 0002/0200 VUs  26.9s/30s  1200.00 iters/s
+
+running (0m28.0s), 0001/0200 VUs, 33532 complete and 0 interrupted iterations
+orders   [  93% ] 0001/0200 VUs  27.9s/30s  1200.00 iters/s
+
+running (0m29.0s), 0001/0200 VUs, 34733 complete and 0 interrupted iterations
+orders   [  96% ] 0001/0200 VUs  28.9s/30s  1200.00 iters/s
+
+running (0m30.0s), 0001/0200 VUs, 35932 complete and 0 interrupted iterations
+orders   [ 100% ] 0001/0200 VUs  29.9s/30s  1200.00 iters/s
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.999' rate=100.00%
+
+    dropped_iterations
+    ✓ 'count<1' count=0
+
+    http_req_duration{name:POST /orders (retry)}
+    ✓ 'p(95)<250' p(95)=783.91µs
+
+    http_req_duration{name:POST /orders,status:201}
+    ✓ 'p(95)<250' p(95)=1.51ms
+
+    http_req_duration{name:POST /orders,status:409}
+    ✓ 'p(95)<250' p(95)=0s
+
+    http_req_duration{name:POST /orders}
+    ✓ 'p(95)<250' p(95)=1.51ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 39555   1317.198061/s
+    checks_succeeded...: 100.00% 39555 out of 39555
+    checks_failed......: 0.00%   0 out of 39555
+
+    ✓ order: 201 created or 409 sold out
+    ✓ retry is idempotent
+
+    CUSTOM
+    orders_created.......................: 36001 1198.848373/s
+    orders_replayed......................: 3554  118.349688/s
+
+    HTTP
+    http_req_duration....................: avg=980.85µs min=310.91µs med=810.56µs p(90)=1.12ms   p(95)=1.45ms   p(99)=4.9ms  max=31.96ms count=39606
+      { expected_response:true }.........: avg=980.85µs min=310.91µs med=810.56µs p(90)=1.12ms   p(95)=1.45ms   p(99)=4.9ms  max=31.96ms count=39606
+      { name:POST /orders (retry) }......: avg=509.22µs min=310.91µs med=459.12µs p(90)=655.17µs p(95)=783.91µs p(99)=1.5ms  max=4.69ms  count=3554 
+      { name:POST /orders,status:201 }...: avg=1.02ms   min=613.7µs  med=833.75µs p(90)=1.14ms   p(95)=1.51ms   p(99)=5.2ms  max=31.96ms count=36001
+      { name:POST /orders,status:409 }...: avg=0s       min=0s       med=0s       p(90)=0s       p(95)=0s       p(99)=0s     max=0s      count=0    
+      { name:POST /orders }..............: avg=1.02ms   min=613.7µs  med=833.75µs p(90)=1.14ms   p(95)=1.51ms   p(99)=5.2ms  max=31.96ms count=36001
+    http_req_failed......................: 0.00% 0 out of 39606
+    http_reqs............................: 39606 1318.896383/s
+
+    EXECUTION
+    dropped_iterations...................: 0     0/s
+    iteration_duration...................: avg=1.14ms   min=650.04µs med=910.2µs  p(90)=1.43ms   p(95)=1.77ms   p(99)=5.73ms max=33.6ms  count=36001
+    iterations...........................: 36001 1198.848373/s
+    vus..................................: 1     min=0          max=3  
+    vus_max..............................: 200   min=200        max=200
+
+    NETWORK
+    data_received........................: 26 MB 862 kB/s
+    data_sent............................: 15 MB 491 kB/s
+
+
+
+
+running (0m30.0s), 0000/0200 VUs, 36001 complete and 0 interrupted iterations
+orders ✓ [ 100% ] 0000/0200 VUs  30s  1200.00 iters/s
+k6 exit code: 0 (0 = all thresholds met, 99 = a threshold was missed, other = script error)

@@ -1,0 +1,6 @@
+run: bench-20261211-0240-step
+date: 2026-12-10T19:48:24Z
+host: Apple M2, 8 cores, 16 GB RAM
+docker: 8 CPUs, 8321798144 bytes for the Docker VM
+git: a8d9f2c (+ uncommitted changes)
+db rows before: 18329 orders, 40497 outbox events

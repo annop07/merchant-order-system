@@ -19,12 +19,15 @@ export const keys = {
 
 export const BOARD_COLUMNS: OrderStatus[] = ['CREATED', 'ACCEPTED', 'PREPARING', 'READY']
 
-/** One query per board column, refreshed on an interval. */
+// A board column shows at most this many tickets: the ones waiting longest.
+export const BOARD_COLUMN_LIMIT = 100
+
+/** One query per board column (oldest first), refreshed on an interval. */
 export function useBoardOrders() {
   return useQueries({
     queries: BOARD_COLUMNS.map((status) => ({
       queryKey: keys.ordersByStatus(status),
-      queryFn: () => api.listOrders({ status, limit: 100 }),
+      queryFn: () => api.listOrders({ status, limit: BOARD_COLUMN_LIMIT, sort: 'oldest' }),
       refetchInterval: BOARD_POLL_MS,
     })),
   })

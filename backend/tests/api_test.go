@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/your-username/merchant-order-system/internal/server"
@@ -149,6 +150,27 @@ func TestAPI_OrderFlowAndErrorContract(t *testing.T) {
 	if r := api.do("GET", "/api/v1/orders/not-a-uuid", nil, authHeader); r.Status != 404 {
 		t.Fatalf("malformed id: %d %v", r.Status, r.Body)
 	}
+
+	// Regressions from code review: unstorable text is a 400, not a 500;
+	// other UUID spellings work; Thai names are measured in characters.
+	r = api.do("POST", "/api/v1/orders", map[string]any{
+		"merchant_id": merchantID, "customer_name": "Nok\u0000",
+		"items": []map[string]any{{"product_id": productID, "quantity": 1}},
+	}, map[string]string{"Idempotency-Key": "nul"})
+	if r.Status != 400 || errorCodeOf(r) != "VALIDATION_FAILED" {
+		t.Fatalf("NUL in name: %d %v", r.Status, r.Body)
+	}
+	if r := api.do("GET", "/api/v1/orders/urn:uuid:"+orderID, nil, authHeader); r.Status != 200 {
+		t.Fatalf("urn:uuid order id: %d %v", r.Status, r.Body)
+	}
+	thaiName := strings.Repeat("ก", 150) // 150 characters, 450 bytes
+	r = api.do("POST", "/api/v1/products", map[string]any{"sku": "THAI-LONG", "name": thaiName, "price_satang": 100}, authHeader)
+	if r.Status != 201 {
+		t.Fatalf("150-character Thai name: %d %v", r.Status, r.Body)
+	}
+	if r := api.do("GET", "/api/v1/orders?sort=sideways", nil, authHeader); r.Status != 400 {
+		t.Fatalf("bad sort: %d", r.Status)
+	}
 }
 
 func TestAPI_OrderHistoryPagination(t *testing.T) {
@@ -194,6 +216,33 @@ func TestAPI_OrderHistoryPagination(t *testing.T) {
 	}
 	if len(seen) != total || pages != 3 {
 		t.Errorf("saw %d orders in %d pages, want %d in 3", len(seen), pages, total)
+	}
+
+	// Oldest first (the kitchen board): ascending order numbers across pages.
+	var numbers []float64
+	cursor = ""
+	for {
+		path := "/api/v1/orders?limit=2&sort=oldest"
+		if cursor != "" {
+			path += "&cursor=" + cursor
+		}
+		r := api.do("GET", path, nil, authHeader)
+		for _, o := range r.Body["data"].([]any) {
+			numbers = append(numbers, o.(map[string]any)["order_number"].(float64))
+		}
+		next, _ := r.Body["next_cursor"].(string)
+		if next == "" {
+			break
+		}
+		cursor = next
+	}
+	if len(numbers) != total {
+		t.Fatalf("oldest-first returned %d orders, want %d", len(numbers), total)
+	}
+	for i := 1; i < len(numbers); i++ {
+		if numbers[i] <= numbers[i-1] {
+			t.Fatalf("oldest-first not ascending: %v", numbers)
+		}
 	}
 
 	r := api.do("GET", "/api/v1/orders/stats", nil, authHeader)

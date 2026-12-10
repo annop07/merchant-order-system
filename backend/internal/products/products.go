@@ -9,13 +9,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/your-username/merchant-order-system/internal/inventory"
 	"github.com/your-username/merchant-order-system/internal/platform/apperr"
 	"github.com/your-username/merchant-order-system/internal/platform/database"
+	"github.com/your-username/merchant-order-system/internal/platform/validate"
 )
 
 // Product is the API representation of a product.
@@ -71,8 +71,8 @@ func NewService(pool *pgxpool.Pool) *Service { return &Service{pool: pool} }
 func (s *Service) Create(ctx context.Context, merchantID string, in CreateInput) (Product, error) {
 	in.SKU, in.Name = strings.TrimSpace(in.SKU), strings.TrimSpace(in.Name)
 	v := apperr.Validation{}
-	if l := len(in.SKU); l < 1 || l > 64 {
-		v.Add("sku", "must be 1-64 characters")
+	if !validate.TextBetween(in.SKU, 1, 64) {
+		v.Add("sku", "must be 1-64 characters of valid text")
 	}
 	validateName(v, in.Name)
 	validatePrice(v, in.PriceSatang)
@@ -107,7 +107,8 @@ func (s *Service) Create(ctx context.Context, merchantID string, in CreateInput)
 
 // Get returns one product of the merchant.
 func (s *Service) Get(ctx context.Context, merchantID, id string) (Product, error) {
-	if err := validateID(id); err != nil {
+	id, err := canonicalID(id)
+	if err != nil {
 		return Product{}, err
 	}
 	return getProduct(ctx, s.pool, merchantID, id)
@@ -126,7 +127,8 @@ func (s *Service) List(ctx context.Context, merchantID string) ([]Product, error
 
 // Update changes name, price or active flag.
 func (s *Service) Update(ctx context.Context, merchantID, id string, in UpdateInput) (Product, error) {
-	if err := validateID(id); err != nil {
+	id, err := canonicalID(id)
+	if err != nil {
 		return Product{}, err
 	}
 	v := apperr.Validation{}
@@ -162,7 +164,8 @@ func (s *Service) Update(ctx context.Context, merchantID, id string, in UpdateIn
 
 // AdjustStock changes on-hand stock and returns the updated product.
 func (s *Service) AdjustStock(ctx context.Context, merchantID, id string, in StockAdjustmentInput) (Product, error) {
-	if err := validateID(id); err != nil {
+	id, err := canonicalID(id)
+	if err != nil {
 		return Product{}, err
 	}
 	in.Reason = strings.TrimSpace(in.Reason)
@@ -170,15 +173,15 @@ func (s *Service) AdjustStock(ctx context.Context, merchantID, id string, in Sto
 	if in.Delta == 0 || in.Delta > maxStockChange || in.Delta < -maxStockChange {
 		v.Add("delta", fmt.Sprintf("must be non-zero and between -%d and %d", maxStockChange, maxStockChange))
 	}
-	if l := len(in.Reason); l < 1 || l > 200 {
-		v.Add("reason", "must be 1-200 characters")
+	if !validate.TextBetween(in.Reason, 1, 200) {
+		v.Add("reason", "must be 1-200 characters of valid text")
 	}
 	if err := v.Err(); err != nil {
 		return Product{}, err
 	}
 
 	var p Product
-	err := database.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
+	err = database.WithTx(ctx, s.pool, func(tx pgx.Tx) error {
 		if err := inventory.Adjust(ctx, tx, merchantID, id, in.Delta, in.Reason); err != nil {
 			return err
 		}
@@ -210,16 +213,17 @@ func scanProduct(row pgx.Row) (Product, error) {
 	return p, err
 }
 
-func validateID(id string) error {
-	if _, err := uuid.Parse(id); err != nil {
-		return errProductNotFound // a malformed ID cannot match any product
+func canonicalID(id string) (string, error) {
+	c, ok := validate.UUID(id)
+	if !ok {
+		return "", errProductNotFound // a malformed ID cannot match any product
 	}
-	return nil
+	return c, nil
 }
 
 func validateName(v apperr.Validation, name string) {
-	if l := len(name); l < 1 || l > 200 {
-		v.Add("name", "must be 1-200 characters")
+	if !validate.TextBetween(name, 1, 200) {
+		v.Add("name", "must be 1-200 characters of valid text")
 	}
 }
 

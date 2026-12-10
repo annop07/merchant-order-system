@@ -1,0 +1,13 @@
+--- correctness checks: mixed25
+inventory ledger (products | balanced | negative or oversold):
+10 | 10 | 0
+orders in DB by status:
+ACCEPTED | 13
+COMPLETED | 1454
+CREATED | 5
+PREPARING | 12
+READY | 13
+orders k6 saw created: 1497 · orders in DB: 1497 · MATCH
+outbox events (pending | published | dead) and delivery lag ms (p50 | p95 | p99 | max):
+0 | 7389 | 0
+19.1 | 368.0 | 479.1 | 511.3
