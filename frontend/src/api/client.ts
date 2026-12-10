@@ -1,5 +1,8 @@
 import type {
   CreateOrderInput,
+  EventState,
+  OutboxEvent,
+  OutboxStats,
   CreateProductInput,
   Merchant,
   Order,
@@ -128,6 +131,17 @@ export const api = {
         body: reason ? { reason } : undefined,
       })
     ).body.data,
+
+  // Outbox (event pipeline)
+  outboxStats: async () => (await request<Data<OutboxStats>>('/api/v1/outbox/stats')).body.data,
+  outboxEvents: async (state?: EventState, limit = 60) => {
+    const q = new URLSearchParams({ limit: String(limit) })
+    if (state) q.set('state', state)
+    return (await request<Data<OutboxEvent[]>>(`/api/v1/outbox/events?${q}`)).body.data
+  },
+  retryEvent: async (id: string) => {
+    await request<void>(`/api/v1/outbox/events/${id}/retry`, { method: 'POST' })
+  },
 
   // Orders (customer, public endpoint)
   placeOrder: async (input: CreateOrderInput, idempotencyKey: string) => {

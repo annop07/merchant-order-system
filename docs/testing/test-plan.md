@@ -20,7 +20,7 @@ Both suites run with Go's race detector (`-race`).
 | 2 | Same request ×10 at once, one Idempotency-Key | `TestIdempotency_ConcurrentDuplicatesCreateOneOrder` | 1 order, 1 fresh + 9 replays, stock reserved once, 1 event | Pass |
 | 3 | Complete an order still in `CREATED` | `TestInvalidTransition_LeavesOrderUnchanged` | 409, status and `updated_at` unchanged, no extra event | Pass |
 | 4 | Cancel releases stock; repeated cancel does not | `TestCancelAndReject_ReleaseReservation`, `TestCancel_ConcurrentCancelsReleaseStockOnce` (10 concurrent cancels) | 1 success, stock released exactly once | Pass |
-| 5 | Worker restart mid-processing | — | pending events eventually delivered | **Week 4** |
+| 5 | Worker restart mid-processing | `TestWorker_HardStopMidBacklog_NoEventLost` + real `SIGKILL` of the container (below) | every committed event delivered, no duplicate effect | Pass |
 
 ## Additional correctness tests
 
@@ -68,8 +68,45 @@ The lock was restored afterwards.
 
 No automated browser (Playwright) tests yet: candidate for week 5.
 
+## Outbox worker (week 4)
+
+| Test | What it proves | Result |
+|---|---|---|
+| `outbox/backoff_test.go` | Exponential growth, cap, jitter bounds, no overflow | Pass |
+| `TestWorker_DeliversEveryEventExactlyOnce` | 30 events → 30 notifications, 0 duplicates | Pass |
+| `TestWorker_RetriesWithBackoffThenSucceeds` | Failed events get a future `next_attempt_at` and are **not** retried early; succeed after 2 failures | Pass |
+| `TestWorker_DeadLettersAndKeepsPerOrderOrdering` | While `order.created` is failing, `order.accepted` waits; after 3 attempts it is dead-lettered, the next event flows; re-queue works and is refused for non-dead events | Pass |
+| `TestWorker_PermanentErrorIsDeadLetteredImmediately` | `ErrPermanent` skips retries | Pass |
+| `TestWorker_CrashAfterDeliveryBeforeCommit_…` | Consumer got the event, worker died before commit → redelivered; consumer shows 1 notification, 1 duplicate absorbed | Pass |
+| `TestWorker_HardStopMidBacklog_NoEventLost` | 120 events, worker killed after ≥30 → a new worker delivers all 120, one notification each | Pass |
+| `TestWorker_ConcurrentWorkers_NoDoubleDeliveryAndOrderPreserved` | 4 workers, 200 events (5 per order) → 0 duplicates, 0 out-of-order arrivals per order | Pass |
+| `TestAPI_OutboxAdmin` | Stats/list/retry endpoints, validation, 404 | Pass |
+
+### Mutation checks (worker)
+
+| Mutation | Test that caught it | Runs caught |
+|---|---|---|
+| Removed `FOR UPDATE SKIP LOCKED` from the claim | ConcurrentWorkers: 388–395 duplicate deliveries | 3/3 |
+| Removed the per-order `NOT EXISTS` | ConcurrentWorkers: 19–22 out-of-order events; DeadLetters: later event delivered first | 3/3 each |
+
+Source restored and verified byte-identical afterwards.
+
+### Real process kill (Docker, 2026-12-11)
+
+1. Stopped the worker, placed **300** orders through the API (all 201) → 300 pending events.
+2. Started the worker with `SINK_DELAY=15ms`, sent **SIGKILL** after 2.5 s.
+3. At the kill: **100/300** marked published; **38** events had already reached the consumer but
+   were not marked published (the in-flight batch was rolled back).
+4. Restarted the worker: **300/300** published, **300** distinct notifications,
+   **38 duplicate deliveries absorbed**, 0 events with more than one notification.
+
+### Failure injection (Docker)
+
+Worker with `SINK_FAILURE_RATE=0.5`, `WORKER_MAX_ATTEMPTS=3`, `WORKER_BACKOFF_BASE=400ms`, seed
+script run: retries visible in logs with jittered delays (~200–260 ms for the first retry),
+5 events dead-lettered, then re-queued one from the dashboard's Events page.
+
 ## Still to do
 
-- Week 4: worker crash/restart test, duplicate-delivery test with an idempotent consumer.
 - Week 5: k6 at 10/25/50 VUs and 50–100 RPS, recording p50/p95/p99 and error rate;
   `EXPLAIN ANALYZE` of order history with and without the status index.

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Merchant Order Reliability System API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Order management for a single restaurant/merchant, designed to stay correct under
     concurrent requests and client retries.
@@ -209,6 +209,78 @@ paths:
                       id: { type: string, format: uuid }
                       name: { type: string }
         '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/outbox/stats:
+    get:
+      tags: [Events]
+      summary: Outbox pipeline counters for the merchant's events
+      security: [{ merchantToken: [] }]
+      responses:
+        '200':
+          description: Stats
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      pending: { type: integer }
+                      retrying: { type: integer, description: Pending with at least one failed attempt }
+                      published: { type: integer }
+                      dead_lettered: { type: integer }
+                      oldest_pending_age_seconds: { type: number, description: Absent when nothing is pending }
+                      lag_p50_ms: { type: number, description: Commit-to-delivery lag over the last 200 delivered events }
+                      lag_p95_ms: { type: number }
+                      duplicates_absorbed: { type: integer, description: Redeliveries the consumer ignored }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/outbox/events:
+    get:
+      tags: [Events]
+      summary: Newest outbox events
+      security: [{ merchantToken: [] }]
+      parameters:
+        - name: state
+          in: query
+          schema: { type: string, enum: [pending, retrying, published, dead_lettered] }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200':
+          description: Events, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/OutboxEvent' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v1/outbox/events/{id}/retry:
+    post:
+      tags: [Events]
+      summary: Re-queue a dead-lettered event (fresh attempts)
+      security: [{ merchantToken: [] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Re-queued }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: '`EVENT_NOT_FOUND`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '409':
+          description: '`EVENT_NOT_DEAD_LETTERED`'
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
 
   /api/v1/products:
     get:
@@ -458,6 +530,23 @@ components:
       type: object
       properties:
         data: { $ref: '#/components/schemas/Product' }
+
+    OutboxEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid, description: Consumers de-duplicate on this }
+        sequence_no: { type: integer, format: int64 }
+        aggregate_id: { type: string, format: uuid }
+        order_number: { type: integer, format: int64 }
+        event_type: { type: string, example: order.accepted }
+        state: { type: string, enum: [pending, retrying, published, dead_lettered] }
+        attempts: { type: integer, description: Failed delivery attempts }
+        last_error: { type: string }
+        occurred_at: { type: string, format: date-time }
+        next_attempt_at: { type: string, format: date-time }
+        published_at: { type: string, format: date-time }
+        failed_at: { type: string, format: date-time }
+        payload: { type: object }
 
     Error:
       type: object

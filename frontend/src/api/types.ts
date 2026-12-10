@@ -83,3 +83,32 @@ export interface CreateOrderInput {
   note?: string
   items: { product_id: string; quantity: number }[]
 }
+
+export type EventState = 'pending' | 'retrying' | 'published' | 'dead_lettered'
+
+export interface OutboxStats {
+  pending: number
+  retrying: number
+  published: number
+  dead_lettered: number
+  oldest_pending_age_seconds?: number
+  lag_p50_ms?: number
+  lag_p95_ms?: number
+  duplicates_absorbed: number
+}
+
+export interface OutboxEvent {
+  id: string
+  sequence_no: number
+  aggregate_id: string
+  order_number: number
+  event_type: string
+  state: EventState
+  attempts: number
+  last_error?: string
+  occurred_at: string
+  next_attempt_at: string
+  published_at?: string
+  failed_at?: string
+  payload: unknown
+}

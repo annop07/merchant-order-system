@@ -1,4 +1,4 @@
-.PHONY: up down logs fmt lint test test-unit test-integration run-local dashboard seed test-frontend
+.PHONY: up down logs fmt lint test test-unit test-integration run-local dashboard seed test-frontend worker-logs flaky worker-normal kill-worker
 
 up: ## Start Postgres and the API
 	docker compose up --build -d
@@ -35,3 +35,15 @@ seed: ## Demo menu + orders in every status
 
 test-frontend:
 	cd frontend && npx tsc -b && npm run lint && npm test
+
+worker-logs:
+	docker compose logs -f worker
+
+flaky: ## Demo: notification service fails 30% of deliveries (watch retries on the Events page)
+	SINK_FAILURE_RATE=0.3 docker compose up -d worker
+
+worker-normal: ## Demo: healthy notification service again
+	docker compose up -d worker
+
+kill-worker: ## Demo: hard-kill the worker; events wait safely in the outbox
+	docker compose kill -s SIGKILL worker

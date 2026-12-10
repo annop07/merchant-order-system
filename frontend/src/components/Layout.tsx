@@ -7,6 +7,7 @@ const NAV = [
   { to: '/', label: 'Board', hint: 'Live orders' },
   { to: '/products', label: 'Products', hint: 'Menu & stock' },
   { to: '/history', label: 'History', hint: 'All orders' },
+  { to: '/events', label: 'Events', hint: 'Outbox & worker' },
   { to: '/simulator', label: 'Simulator', hint: 'Place test orders' },
 ]
 

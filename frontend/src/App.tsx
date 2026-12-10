@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/context'
 import { Layout } from './components/Layout'
 import { BoardPage } from './pages/BoardPage'
+import { EventsPage } from './pages/EventsPage'
 import { HistoryPage } from './pages/HistoryPage'
 import { LoginPage } from './pages/LoginPage'
 import { ProductsPage } from './pages/ProductsPage'
@@ -26,6 +27,7 @@ export default function App() {
         <Route index element={<BoardPage />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="history" element={<HistoryPage />} />
+        <Route path="events" element={<EventsPage />} />
         <Route path="simulator" element={<SimulatorPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

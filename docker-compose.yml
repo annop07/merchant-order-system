@@ -28,5 +28,20 @@ services:
       postgres:
         condition: service_healthy
 
+  worker:
+    build: ./backend
+    entrypoint: ["/worker"]
+    environment:
+      DATABASE_URL: postgres://orders:${POSTGRES_PASSWORD:-orders-dev-password}@postgres:5432/orders?sslmode=disable&pool_max_conns=5
+      # Failure injection for demos: e.g. SINK_FAILURE_RATE=0.3 make up
+      SINK_FAILURE_RATE: ${SINK_FAILURE_RATE:-0}
+      SINK_DELAY: ${SINK_DELAY:-0s}
+      WORKER_BACKOFF_BASE: ${WORKER_BACKOFF_BASE:-1s}
+      WORKER_MAX_ATTEMPTS: ${WORKER_MAX_ATTEMPTS:-8}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:

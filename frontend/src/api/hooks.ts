@@ -2,7 +2,7 @@ import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } f
 
 import { useToast } from '../components/toast-context'
 import { api, ApiError } from './client'
-import type { CreateProductInput, OrderAction, OrderStatus, UpdateProductInput } from './types'
+import type { CreateProductInput, EventState, OrderAction, OrderStatus, UpdateProductInput } from './types'
 
 // How often the board re-reads orders. The API has no push channel yet
 // (WebSockets are an optional extra), so the dashboard polls.
@@ -14,6 +14,7 @@ export const keys = {
   history: (status?: OrderStatus) => ['orders', 'history', status ?? 'ALL'] as const,
   stats: ['orders', 'stats'] as const,
   products: ['products'] as const,
+  outbox: ['outbox'] as const,
 }
 
 export const BOARD_COLUMNS: OrderStatus[] = ['CREATED', 'ACCEPTED', 'PREPARING', 'READY']
@@ -71,7 +72,12 @@ export function useTransition() {
       api.transition(v.orderId, v.action, v.reason),
     onError,
     // Refresh everything an order transition can affect: columns, stats and stock.
-    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: keys.orders }), qc.invalidateQueries({ queryKey: keys.products })]),
+    onSettled: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: keys.orders }),
+        qc.invalidateQueries({ queryKey: keys.products }),
+        qc.invalidateQueries({ queryKey: keys.outbox }),
+      ]),
   })
 }
 
@@ -102,5 +108,27 @@ export function useAdjustStock() {
     mutationFn: (v: { id: string; delta: number; reason: string }) => api.adjustStock(v.id, v.delta, v.reason),
     onError,
     onSuccess: () => qc.invalidateQueries({ queryKey: keys.products }),
+  })
+}
+
+export function useOutboxStats() {
+  return useQuery({ queryKey: [...keys.outbox, 'stats'], queryFn: api.outboxStats, refetchInterval: 2000 })
+}
+
+export function useOutboxEvents(state?: EventState) {
+  return useQuery({
+    queryKey: [...keys.outbox, 'events', state ?? 'all'],
+    queryFn: () => api.outboxEvents(state),
+    refetchInterval: 2000,
+  })
+}
+
+export function useRetryEvent() {
+  const qc = useQueryClient()
+  const onError = useErrorToast()
+  return useMutation({
+    mutationFn: (id: string) => api.retryEvent(id),
+    onError,
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.outbox }),
   })
 }

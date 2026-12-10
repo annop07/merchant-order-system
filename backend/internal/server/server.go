@@ -16,6 +16,7 @@ import (
 
 	"github.com/your-username/merchant-order-system/internal/auth"
 	"github.com/your-username/merchant-order-system/internal/orders"
+	"github.com/your-username/merchant-order-system/internal/outbox"
 	"github.com/your-username/merchant-order-system/internal/platform/apperr"
 	"github.com/your-username/merchant-order-system/internal/platform/httpx"
 	"github.com/your-username/merchant-order-system/internal/products"
@@ -71,6 +72,11 @@ func New(pool *pgxpool.Pool, log *slog.Logger) http.Handler {
 				return
 			}
 			httpx.WriteData(w, http.StatusOK, m)
+		})
+
+		r.Route("/outbox", func(r chi.Router) {
+			r.Use(auth.Middleware(pool))
+			outbox.NewAdmin(pool).Routes(r)
 		})
 
 		r.Route("/products", func(r chi.Router) {
